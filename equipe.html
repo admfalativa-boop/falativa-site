@@ -65,6 +65,10 @@
     .quem .nome { font-weight: 800; }
     .redes a { font-size: 12px; color: var(--suave); text-decoration: none; margin-right: 8px; }
     .redes a:hover { text-decoration: underline; }
+    /* Link da bio de cada creator: só copia, nunca abre (abrir contaria um clique). */
+    .copiar { font: inherit; font-size: 12px; color: var(--suave); background: none; border: 0; padding: 0; cursor: pointer; }
+    .copiar span { border: 1px solid var(--linha); border-radius: 6px; padding: 0 5px; margin-left: 2px; font-size: 11px; }
+    .copiar:hover span { background: var(--grade); color: var(--tinta); }
     .pontinho { width: 10px; height: 10px; border-radius: 3px; flex: none; }
     .sub-linha td { padding-top: 0; font-size: 12px; color: var(--suave); border-bottom: 1px solid var(--grade); }
     .forte { font-weight: 800; }
@@ -164,6 +168,7 @@
 
     function desenhar() {
       const { creators, videos, daily, today, runs } = dados;
+      const cliques = dados.clicks ?? [];
       const daCreator = (r) => filtroCreator === "todas" || r.creator_id === filtroCreator;
       // Período: posts PUBLICADOS nos últimos N dias (contando hoje). Views = o número atual
       // de cada um desses posts. Assim o período nunca passa do total e bate com a rede.
@@ -220,7 +225,8 @@
 
           <section class="cartao bloco">
             <h2>Por creator</h2>
-            <div class="rolagem">${tabelaCreators(redesComPost, creators, cor, posts, videos)}</div>
+            <div class="rolagem">${tabelaCreators(redesComPost, creators, cor, posts, videos, cliques.filter((k) => k.date >= inicio && k.date <= today))}</div>
+            <div class="explica" style="margin-top:10px">Cliques: quantas vezes o link da bio (falativa.com/código) foi aberto no período. Downloads e compras de cada link ficam no App Store Connect, em Analytics &gt; Acquisition &gt; Campaigns, com o mesmo código.</div>
           </section>
 
           <section class="cartao bloco">
@@ -240,6 +246,12 @@
 
       document.getElementById("sair").onclick = () => { localStorage.removeItem(CHAVE); dados = null; entrar(); };
       document.querySelectorAll(".periodo button[data-dias]").forEach((b) => b.onclick = () => { dias = Number(b.dataset.dias); desenhar(); });
+      document.querySelectorAll("[data-copiar]").forEach((b) => b.onclick = async () => {
+        try { await navigator.clipboard.writeText(b.dataset.copiar); } catch { return; }
+        const aviso = b.querySelector("span");
+        aviso.textContent = "copiado";
+        setTimeout(() => { aviso.textContent = "copiar"; }, 1500);
+      });
       document.getElementById("fCreator").onchange = (e) => { filtroCreator = e.target.value; desenhar(); };
       const fim = somaDias(today, -1);
       const primeiro = daily.length ? daily.reduce((m, d) => d.date < m ? d.date : m, daily[0].date) : fim;
@@ -260,7 +272,7 @@
 
     // Uma linha por creator. Para cada rede, posts e views lado a lado; no fim, o total.
     // Tudo conta só os posts publicados no período escolhido ("Tudo" = todos).
-    function tabelaCreators(redes, creators, cor, posts, todos) {
+    function tabelaCreators(redes, creators, cor, posts, todos, cliques) {
       const { today } = dados;
       const soma = (l) => l.reduce((s, v) => s + Number(v.views), 0);
       const linhas = creators.filter((c) => filtroCreator === "todas" || c.id === filtroCreator).map((c) => {
@@ -274,25 +286,32 @@
         const l = rede ? lista.filter((v) => v.platform === rede) : lista;
         return `<td class="ini">${l.length}</td><td${rede ? "" : ' class="forte"'}>${fmt(soma(l))}</td>`;
       };
+      const somaCliques = (id, plat) => cliques.filter((k) => (!id || k.creator_id === id) && (!plat || k.platform === plat))
+        .reduce((s, k) => s + Number(k.clicks), 0);
+      const celulaCliques = (id) => {
+        const t = somaCliques(id), i = somaCliques(id, "ios");
+        return `<td class="ini forte" title="iPhone ${fmt(i)} · outros ${fmt(t - i)}">${fmt(t)}</td>`;
+      };
       const totalLinha = (rede) => {
         const l = rede ? posts.filter((v) => v.platform === rede) : posts;
         return `<td class="ini">${l.length}</td><td>${fmt(soma(l))}</td>`;
       };
       return `<table class="por-creator">
         <thead>
-          <tr class="grupo"><th></th>${redes.map((r) => `<th colspan="2" class="ini">${REDES[r]}</th>`).join("")}<th colspan="2" class="ini">Total</th><th></th></tr>
-          <tr><th>Creator</th>${redes.map(() => `<th class="ini">Posts</th><th>Views</th>`).join("")}<th class="ini">Posts</th><th>Views</th><th>Último post</th></tr>
+          <tr class="grupo"><th></th>${redes.map((r) => `<th colspan="2" class="ini">${REDES[r]}</th>`).join("")}<th colspan="2" class="ini">Total</th><th class="ini">Link</th><th></th></tr>
+          <tr><th>Creator</th>${redes.map(() => `<th class="ini">Posts</th><th>Views</th>`).join("")}<th class="ini">Posts</th><th>Views</th><th class="ini">Cliques</th><th>Último post</th></tr>
         </thead>
         <tbody>${linhas.map(({ c, meus, diasSem }) => `
           <tr>
             <td><div class="quem">${avatar(c, cor[c.id])}<div><div class="nome">${esc(c.name)}</div>
-              <div class="redes">${Object.keys(REDES).filter((r) => c[`${r}_handle`]).map((r) => `<a href="${linkPerfil(r, c[`${r}_handle`])}" target="_blank" rel="noopener">${REDES[r]}</a>`).join("")}</div></div></div></td>
+              <div class="redes">${Object.keys(REDES).filter((r) => c[`${r}_handle`]).map((r) => `<a href="${linkPerfil(r, c[`${r}_handle`])}" target="_blank" rel="noopener">${REDES[r]}</a>`).join("")}${c.link_code ? `<button class="copiar" data-copiar="falativa.com/${esc(c.link_code)}" title="Copiar o link da bio para mandar à creator">falativa.com/${esc(c.link_code)} <span>copiar</span></button>` : ""}</div></div></div></td>
             ${redes.map((r) => celulas(c, meus, r)).join("")}
             ${celulas(c, meus, null)}
+            ${celulaCliques(c.id)}
             <td>${diasSem === null ? "nenhum ainda" : diasSem === 0 ? "hoje" : diasSem === 1 ? "ontem" : `há ${diasSem} dias`}</td>
           </tr>`).join("")}
         </tbody>
-        ${filtroCreator === "todas" ? `<tfoot><tr><td>Todas</td>${redes.map((r) => totalLinha(r)).join("")}${totalLinha(null)}<td></td></tr></tfoot>` : ""}
+        ${filtroCreator === "todas" ? `<tfoot><tr><td>Todas</td>${redes.map((r) => totalLinha(r)).join("")}${totalLinha(null)}${celulaCliques(null)}<td></td></tr></tfoot>` : ""}
       </table>`;
     }
 
