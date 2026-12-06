@@ -82,14 +82,9 @@
     .filtros select { font: inherit; font-size: 14px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--linha); background: #fff; }
     .aviso { background: var(--alerta-fundo); color: var(--alerta); border-radius: 12px; padding: 10px 14px; font-size: 14px; margin-bottom: 18px; }
     .explica { font-size: 13px; color: var(--suave); align-self: center; }
-    .redes-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 18px; margin-bottom: 18px; }
-    .rede-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
-    .rede-topo h2 { margin: 0; }
-    .rede-topo div { font-size: 14px; color: var(--suave); }
-    .rede-topo b { color: var(--tinta); }
-    a.quem { color: var(--tinta); text-decoration: none; }
-    a.quem:hover .nome { text-decoration: underline; }
-    .rede { overflow-x: auto; }
+    .por-creator th.ini, .por-creator td.ini { border-left: 1px solid var(--linha); padding-left: 14px; }
+    .por-creator tr.grupo th { text-align: center; color: var(--tinta); font-size: 13px; border-bottom: 0; padding-bottom: 0; }
+    .por-creator tfoot td { font-weight: 800; border-top: 1px solid var(--linha); border-bottom: 0; }
     .rodape-info { font-size: 13px; color: var(--suave); text-align: center; margin-top: 10px; }
     /* Entrada */
     .entrada { max-width: 360px; margin: 12vh auto 0; text-align: center; padding: 0 20px; }
@@ -103,7 +98,9 @@
       .numeros { grid-template-columns: repeat(2, 1fr); }
       .numero .valor { font-size: 24px; }
       .topo .direita { margin-left: 0; width: 100%; }
-      .redes-grade { grid-template-columns: 1fr; }
+      .por-creator th.ini, .por-creator td.ini { border-left: 1px solid var(--linha); padding-left: 14px; }
+    .por-creator tr.grupo th { text-align: center; color: var(--tinta); font-size: 13px; border-bottom: 0; padding-bottom: 0; }
+    .por-creator tfoot td { font-weight: 800; border-top: 1px solid var(--linha); border-bottom: 0; }
     }
   </style>
 </head>
@@ -221,9 +218,10 @@
               <div class="extra">${melhor ? `${esc(nome[melhor.creator_id])} · ${REDES[melhor.platform]}` : "&nbsp;"}</div></div>
           </section>
 
-          <div class="redes-grade">
-            ${redesComPost.map((r) => cartaoRede(r, creators, cor, posts, videos.filter(daCreator))).join("")}
-          </div>
+          <section class="cartao bloco">
+            <h2>Por creator</h2>
+            <div class="rolagem">${tabelaCreators(redesComPost, creators, cor, posts, videos)}</div>
+          </section>
 
           <section class="cartao bloco">
             <h2>Views ganhas por dia</h2>
@@ -260,35 +258,42 @@
       return rede === "tiktok" ? `https://www.tiktok.com/@${h}` : rede === "instagram" ? `https://www.instagram.com/${h}` : `https://www.youtube.com/@${h}`;
     }
 
-    // Um cartão por rede: cada creator com os posts do período e as views deles.
-    function cartaoRede(rede, creators, cor, posts, todos) {
+    // Uma linha por creator. Para cada rede, posts e views lado a lado; no fim, o total.
+    // Tudo conta só os posts publicados no período escolhido ("Tudo" = todos).
+    function tabelaCreators(redes, creators, cor, posts, todos) {
       const { today } = dados;
-      const daRede = posts.filter((v) => v.platform === rede);
-      const total = daRede.reduce((s, v) => s + Number(v.views), 0);
-      const linhas = creators.filter((c) => c[`${rede}_handle`] && (filtroCreator === "todas" || c.id === filtroCreator)).map((c) => {
-        const p = daRede.filter((v) => v.creator_id === c.id);
-        const views = p.reduce((s, v) => s + Number(v.views), 0);
-        const melhor = p.reduce((m, v) => Math.max(m, Number(v.views)), 0);
-        const ultimo = todos.filter((v) => v.creator_id === c.id && v.platform === rede).map((v) => diaSP(v.posted_at)).filter(Boolean).sort().pop();
+      const soma = (l) => l.reduce((s, v) => s + Number(v.views), 0);
+      const linhas = creators.filter((c) => filtroCreator === "todas" || c.id === filtroCreator).map((c) => {
+        const meus = posts.filter((v) => v.creator_id === c.id);
+        const ultimo = todos.filter((v) => v.creator_id === c.id).map((v) => diaSP(v.posted_at)).filter(Boolean).sort().pop();
         const diasSem = ultimo ? Math.round((Date.parse(today + "T12:00:00Z") - Date.parse(ultimo + "T12:00:00Z")) / 864e5) : null;
-        return { c, n: p.length, views, melhor, diasSem };
-      }).sort((a, b) => b.views - a.views || b.n - a.n);
-      return `<section class="cartao rede">
-        <div class="rede-topo"><h2>${REDES[rede]}</h2><div><b>${fmt(total)}</b> views · <b>${daRede.length}</b> posts</div></div>
-        <table>
-          <thead><tr><th>Creator</th><th>Posts</th><th>Views</th><th>Média</th><th>Melhor</th><th>Último post</th></tr></thead>
-          <tbody>${linhas.map(({ c, n, views, melhor, diasSem }) => `
-            <tr>
-              <td><a class="quem" href="${linkPerfil(rede, c[`${rede}_handle`])}" target="_blank" rel="noopener">${avatar(c, cor[c.id])}<span class="nome">${esc(c.name)}</span></a></td>
-              <td>${n}</td>
-              <td class="forte">${fmt(views)}</td>
-              <td>${n ? fmt(views / n) : "–"}</td>
-              <td>${n ? fmt(melhor) : "–"}</td>
-              <td>${diasSem === null ? "nenhum ainda" : diasSem === 0 ? "hoje" : diasSem === 1 ? "ontem" : `há ${diasSem} dias`}</td>
-            </tr>`).join("")}
-          </tbody>
-        </table>
-      </section>`;
+        return { c, meus, views: soma(meus), diasSem };
+      }).sort((a, b) => b.views - a.views || b.meus.length - a.meus.length);
+      const celulas = (c, lista, rede) => {
+        if (rede && !c[`${rede}_handle`]) return `<td class="ini">–</td><td>–</td>`;
+        const l = rede ? lista.filter((v) => v.platform === rede) : lista;
+        return `<td class="ini">${l.length}</td><td${rede ? "" : ' class="forte"'}>${fmt(soma(l))}</td>`;
+      };
+      const totalLinha = (rede) => {
+        const l = rede ? posts.filter((v) => v.platform === rede) : posts;
+        return `<td class="ini">${l.length}</td><td>${fmt(soma(l))}</td>`;
+      };
+      return `<table class="por-creator">
+        <thead>
+          <tr class="grupo"><th></th>${redes.map((r) => `<th colspan="2" class="ini">${REDES[r]}</th>`).join("")}<th colspan="2" class="ini">Total</th><th></th></tr>
+          <tr><th>Creator</th>${redes.map(() => `<th class="ini">Posts</th><th>Views</th>`).join("")}<th class="ini">Posts</th><th>Views</th><th>Último post</th></tr>
+        </thead>
+        <tbody>${linhas.map(({ c, meus, diasSem }) => `
+          <tr>
+            <td><div class="quem">${avatar(c, cor[c.id])}<div><div class="nome">${esc(c.name)}</div>
+              <div class="redes">${Object.keys(REDES).filter((r) => c[`${r}_handle`]).map((r) => `<a href="${linkPerfil(r, c[`${r}_handle`])}" target="_blank" rel="noopener">${REDES[r]}</a>`).join("")}</div></div></div></td>
+            ${redes.map((r) => celulas(c, meus, r)).join("")}
+            ${celulas(c, meus, null)}
+            <td>${diasSem === null ? "nenhum ainda" : diasSem === 0 ? "hoje" : diasSem === 1 ? "ontem" : `há ${diasSem} dias`}</td>
+          </tr>`).join("")}
+        </tbody>
+        ${filtroCreator === "todas" ? `<tfoot><tr><td>Todas</td>${redes.map((r) => totalLinha(r)).join("")}${totalLinha(null)}<td></td></tr></tfoot>` : ""}
+      </table>`;
     }
 
     function melhores(creators, cor, posts) {
