@@ -90,30 +90,48 @@
     .por-creator tr.grupo th { text-align: center; color: var(--tinta); font-size: 13px; border-bottom: 0; padding-bottom: 0; }
     .por-creator tfoot td { font-weight: 800; border-top: 1px solid var(--linha); border-bottom: 0; }
     .rodape-info { font-size: 13px; color: var(--suave); text-align: center; margin-top: 10px; }
-    /* Funil */
-    .antes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
-    .antes > div { background: var(--pagina); border-radius: 14px; padding: 12px 14px; }
-    .antes .rotulo { font-size: 13px; color: var(--suave); font-weight: 600; }
-    .antes .valor { font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; margin-top: 2px; }
-    .antes .extra { font-size: 12px; color: var(--suave); }
-    .antes .fora .valor { color: var(--suave); font-size: 15px; font-weight: 700; margin-top: 8px; }
-    .funil { display: grid; grid-template-columns: minmax(150px, 220px) 1fr auto auto; gap: 8px 14px; align-items: center; font-size: 14px; font-variant-numeric: tabular-nums; }
-    .funil .cab { font-size: 12px; color: var(--suave); font-weight: 700; text-align: right; }
-    .funil .cab:first-child { text-align: left; }
-    .funil .etapa { font-weight: 700; }
-    .funil .etapa small { display: block; font-weight: 500; color: var(--suave); font-size: 12px; }
-    .funil .trilho { height: 22px; background: var(--grade); border-radius: 4px; position: relative; }
-    .funil .barra { position: absolute; inset: 0 auto 0 0; border-radius: 4px; min-width: 2px; }
-    .funil .barra span { position: absolute; left: calc(100% + 8px); top: 1px; font-weight: 800; white-space: nowrap; }
-    .funil .pct { text-align: right; min-width: 70px; }
-    .funil .pct.suave { color: var(--suave); }
-    .falta { font-size: 13px; color: var(--alerta); background: var(--alerta-fundo); border-radius: 10px; padding: 8px 12px; margin-top: 12px; }
-    .dia-a-dia td, .dia-a-dia th { padding-left: 10px; padding-right: 10px; }
-    .dia-a-dia td small { display: block; font-size: 11px; color: var(--suave); }
-    .dia-a-dia td.baixo { background: var(--alerta-fundo); color: var(--alerta); font-weight: 800; }
-    .dia-a-dia td.baixo small { color: var(--alerta); }
-    .dia-a-dia tr.furo td:first-child::after { content: " ⚠︎"; color: var(--alerta); }
-    .dia-a-dia .hoje td { background: #FFFBEA; }
+    /* Funil: etapas em fila, com a conversão entre uma e outra */
+    .cab-secao { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .cab-secao h2 { margin: 0; }
+    .cab-secao .periodo { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; }
+    .cab-secao .periodo button { padding: 6px 12px; font-size: 13px; }
+    .grupo-titulo { font-size: 12px; font-weight: 800; color: var(--suave); text-transform: uppercase; letter-spacing: .6px; margin: 4px 0 8px; }
+    .cadeia { display: flex; align-items: stretch; margin-bottom: 18px; }
+    .etapa { flex: 1 1 0; min-width: 0; background: var(--pagina); border-radius: 14px; padding: 12px 14px; }
+    .etapa .rotulo { font-size: 13px; color: var(--suave); font-weight: 700; }
+    .etapa .valor { font-size: 28px; font-weight: 900; letter-spacing: -.5px; font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: 2px; }
+    .etapa .extra { font-size: 12px; color: var(--suave); margin-top: 2px; }
+    .etapa.fim { background: var(--tinta); color: #fff; }
+    .etapa.fim .rotulo, .etapa.fim .extra { color: rgba(255,255,255,.7); }
+    .etapa.cinza .valor { font-size: 15px; color: var(--suave); margin-top: 8px; }
+    .seta { flex: none; width: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .seta::after { content: "→"; color: var(--suave); font-weight: 400; font-size: 16px; line-height: 1; }
+    .seta.queda { color: var(--alerta); }
+    .seta.queda span { background: var(--alerta-fundo); border-radius: 6px; padding: 1px 5px; }
+    .seta small { font-size: 10px; font-weight: 700; color: var(--alerta); text-align: center; line-height: 1.1; }
+    .falta { font-size: 13px; color: var(--alerta); background: var(--alerta-fundo); border-radius: 10px; padding: 8px 12px; }
+    /* Dia a dia: um cartão por número, com os últimos 30 dias em barrinhas */
+    .saude { display: flex; gap: 10px; align-items: flex-start; border-radius: 12px; padding: 10px 14px; font-size: 14px; margin-bottom: 14px; }
+    .saude.ok { background: #E3F6EE; color: #0B6B47; }
+    .saude.mal { background: var(--alerta-fundo); color: var(--alerta); }
+    .saude b { display: block; }
+    .saude ul { margin: 2px 0 0; padding-left: 18px; }
+    .mini-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .mini { background: var(--pagina); border-radius: 14px; padding: 12px 14px 10px; }
+    .mini .rotulo { font-size: 13px; color: var(--suave); font-weight: 700; }
+    .mini .linha { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; }
+    .mini .valor { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .mini .quando { font-size: 12px; color: var(--suave); }
+    .selo { font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 8px; margin-left: auto; white-space: nowrap; }
+    .selo.normal { background: var(--grade); color: var(--suave); }
+    .selo.baixo { background: var(--alerta-fundo); color: var(--alerta); }
+    .selo.alto { background: #E3F6EE; color: #0B6B47; }
+    .mini .media { font-size: 12px; color: var(--suave); margin-bottom: 6px; }
+    .mini svg { display: block; width: 100%; height: 54px; }
+    .mini .eixo-dias { display: flex; justify-content: space-between; font-size: 10px; color: var(--suave); margin-top: 3px; }
+    details.numeros-dia { margin-top: 14px; }
+    details.numeros-dia summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--suave); }
+    details.numeros-dia table { margin-top: 8px; }
     /* Entrada */
     .entrada { max-width: 360px; margin: 12vh auto 0; text-align: center; padding: 0 20px; }
     .entrada img { width: 80px; height: 80px; border-radius: 20px; box-shadow: 0 8px 24px rgba(28,28,33,.16); }
@@ -123,9 +141,11 @@
     .entrada button { width: 100%; margin-top: 10px; font: inherit; font-size: 17px; font-weight: 800; padding: 13px; border-radius: 14px; border: 0; background: var(--tinta); color: #fff; cursor: pointer; }
     .entrada .erro { color: var(--rosa); font-size: 14px; min-height: 20px; margin-top: 10px; }
     @media (max-width: 760px) {
-      .numeros, .antes { grid-template-columns: repeat(2, 1fr); }
-      .funil { grid-template-columns: 1fr auto; }
-      .funil .trilho, .funil .cab.pct-ant, .funil .pct.suave { display: none; }
+      .numeros { grid-template-columns: repeat(2, 1fr); }
+      .cadeia { flex-direction: column; }
+      .seta { width: auto; flex-direction: row; padding: 4px 0; }
+      .seta::after { content: "↓"; }
+      .mini-grade { grid-template-columns: 1fr; }
       .numero .valor { font-size: 24px; }
       .topo .direita { margin-left: 0; width: 100%; }
       .por-creator th.ini, .por-creator td.ini { border-left: 1px solid var(--linha); padding-left: 14px; }
@@ -150,6 +170,9 @@
     let dados = null;
     let dias = 30;
     let filtroCreator = "todas";
+    // Período só do funil, independente do de cima.
+    const PERIODOS_FUNIL = [["hoje", "Hoje"], ["ontem", "Ontem"], ["7", "7 dias"], ["30", "30 dias"], ["tudo", "Tudo"]];
+    let periodoFunil = "7";
 
     const fmt = (n) => Math.round(n).toLocaleString("pt-BR");
     const curto = (n) => n >= 1e6 ? (n / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mi"
@@ -250,12 +273,15 @@
           </section>
 
           <section class="cartao bloco">
-            <h2>Funil ${rotuloPeriodo.replace("nos", "dos")}</h2>
-            ${funil(dados, inicio, today)}
+            <div class="cab-secao">
+              <h2>Funil</h2>
+              <div class="periodo">${PERIODOS_FUNIL.map(([k, t]) => `<button data-funil="${k}" aria-pressed="${periodoFunil === k}">${t}</button>`).join("")}</div>
+            </div>
+            ${funil(dados, today)}
           </section>
 
           <section class="cartao bloco">
-            <h2>Funil dia a dia</h2>
+            <h2>Dia a dia</h2>
             ${funilDiario(dados, today)}
           </section>
 
@@ -288,6 +314,7 @@
         aviso.textContent = "copiado";
         setTimeout(() => { aviso.textContent = "copiar"; }, 1500);
       });
+      document.querySelectorAll("[data-funil]").forEach((b) => b.onclick = () => { periodoFunil = b.dataset.funil; desenhar(); });
       document.getElementById("fCreator").onchange = (e) => { filtroCreator = e.target.value; desenhar(); };
       const fim = somaDias(today, -1);
       const primeiro = daily.length ? daily.reduce((m, d) => d.date < m ? d.date : m, daily[0].date) : fim;
@@ -295,121 +322,161 @@
       grafico(redesComPost, daily.filter(daCreator), inicioGrafico, fim);
     }
 
-    // Funil de todas as creators juntas (o filtro de creator não vale aqui: do app em diante
-    // não dá para saber por qual link a pessoa veio). Cada etapa vem de uma fonte; ver a
+    // Números do funil num intervalo de dias [ini, fim], de todas as creators juntas (do app em
+    // diante não dá para saber por qual link a pessoa veio). Cada etapa vem de uma fonte; ver a
     // função `team`. O app conta cada instalação no dia em que ela abriu o quiz.
-    function funil(d, inicio, hoje) {
+    function contas(d, ini, fim) {
       const f = d.funnel ?? {};
-      const entre = (dia, fim = hoje) => dia >= inicio && dia <= fim;
-      const ontem = somaDias(hoje, -1);
-      const views = (d.daily ?? []).filter((x) => entre(x.date, ontem)).reduce((s, x) => s + x.views, 0);
-      const site = (f.site ?? []).filter((x) => entre(x.date));
-      const novas = site.reduce((s, x) => s + x.new_visitors, 0);
-      const visitas = site.reduce((s, x) => s + x.visits, 0);
-      const cliques = (d.clicks ?? []).filter((x) => entre(x.date)).reduce((s, x) => s + x.clicks, 0);
+      const entre = (dia) => dia >= ini && dia <= fim;
+      const somaLinhas = (rows, campo, chave = "date") => (rows ?? []).filter((r) => entre(r[chave])).reduce((s, r) => s + Number(r[campo]), 0);
       const somaSerie = (serie) => Object.entries(serie ?? {}).filter(([dia]) => entre(dia)).reduce((s, [, v]) => s + v, 0);
-      const rc = f.purchases;
-      const app = f.app ? f.app.filter((x) => entre(x.day)) : null;
-      const t = (k) => app.reduce((s, x) => s + x[k], 0);
-      const brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
-      const passos = f.quizSteps ?? { p25: 13, p50: 26, p75: 38 }, total = f.quizTotal ?? 51;
+      const app = f.app ?? null;
+      const rc = f.purchases ?? null;
+      return {
+        views: somaLinhas(d.daily, "views"),
+        novas: somaLinhas(f.site, "new_visitors"),
+        visitas: somaLinhas(f.site, "visits"),
+        cliques: somaLinhas(d.clicks, "clicks"),
+        abriram: app ? somaLinhas(app, "opened", "day") : null,
+        p25: app ? somaLinhas(app, "p25", "day") : null,
+        p50: app ? somaLinhas(app, "p50", "day") : null,
+        p75: app ? somaLinhas(app, "p75", "day") : null,
+        paywall: app ? somaLinhas(app, "paywall", "day") : null,
+        rcNovos: rc ? somaSerie(rc.customers) : null,
+        pagaram: rc ? somaSerie(rc.paid) : app ? somaLinhas(app, "bought", "day") : null,
+        receita: rc ? somaSerie(rc.revenue) : null,
+      };
+    }
+    const brl = (n) => (n ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+    const pctTxt = (a, b) => b ? Math.round(a / b * 100) + "%" : "–";
+
+    function funil(d, hoje) {
+      const ontem = somaDias(hoje, -1);
+      const [ini, fim] = {
+        hoje: [hoje, hoje], ontem: [ontem, ontem],
+        "7": [somaDias(hoje, -6), hoje], "30": [somaDias(hoje, -29), hoje], tudo: ["0000-00-00", hoje],
+      }[periodoFunil];
+      const c = contas(d, ini, fim);
+      const passos = d.funnel?.quizSteps ?? { p25: 13, p50: 26, p75: 38 }, total = d.funnel?.quizTotal ?? 51;
+      const etapa = (rotulo, valor, extra, cls = "") =>
+        `<div class="etapa ${cls}"><div class="rotulo">${rotulo}</div><div class="valor">${valor}</div><div class="extra">${extra}</div></div>`;
 
       const antes = `
-        <div class="antes">
-          <div><div class="rotulo">Views nos vídeos</div><div class="valor">${fmt(views)}</div><div class="extra">${inicio === hoje ? "as de hoje fecham na coleta de amanhã" : "ganhas no período, até ontem"}</div></div>
-          <div><div class="rotulo">Pessoas novas no site</div><div class="valor">${fmt(novas)}</div><div class="extra">${fmt(visitas)} visitas no total</div></div>
-          <div><div class="rotulo">Cliques nos links da bio</div><div class="valor">${fmt(cliques)}</div><div class="extra">já contam nas visitas ao site</div></div>
-          <div class="fora"><div class="rotulo">Página da App Store</div><div class="valor">Só a Apple sabe</div><div class="extra">ainda não ligado</div></div>
+        <div class="grupo-titulo">Antes do app</div>
+        <div class="cadeia">
+          ${etapa("Views nos vídeos", fmt(c.views), fim >= hoje && ini >= hoje ? "as de hoje fecham amanhã" : "ganhas no período")}
+          <div class="seta"></div>
+          ${etapa("Novas no site", fmt(c.novas), `${fmt(c.visitas)} visitas · ${fmt(c.cliques)} pelos links da bio`)}
+          <div class="seta"></div>
+          ${etapa("Página da App Store", "Só a Apple sabe", "ainda não ligado", "cinza")}
         </div>`;
+      if (c.abriram === null) return antes + `<div class="falta">O funil dentro do app ainda não está ligado (falta a chave do PostHog no servidor).</div>`;
 
-      if (!app) return antes + `<div class="falta">O funil dentro do app ainda não está ligado (falta a chave do PostHog no servidor).</div>`;
-      const abriram = t("opened");
-      const pagos = rc ? somaSerie(rc.paid) : t("bought");
-      const linhas = [
-        ["Abriram o app", "primeira tela do quiz" + (rc ? ` · RevenueCat: ${fmt(somaSerie(rc.customers))} clientes novos` : ""), abriram],
-        ["Chegaram a 25% do quiz", `tela ${passos.p25} de ${total}`, t("p25")],
-        ["Chegaram a 50%", `tela ${passos.p50} de ${total}`, t("p50")],
-        ["Chegaram a 75%", `tela ${passos.p75} de ${total}`, t("p75")],
-        ["Viram o paywall", "no fim do quiz", t("paywall")],
-        ["Pagaram", rc ? `RevenueCat · ${brl(somaSerie(rc.revenue))} de receita` : "PostHog (RevenueCat sem resposta)", pagos],
+      const app = [
+        ["Abriram o app", c.abriram, c.rcNovos !== null ? `RevenueCat: ${fmt(c.rcNovos)}` : "primeira tela do quiz"],
+        ["25% do quiz", c.p25, `tela ${passos.p25} de ${total}`],
+        ["50% do quiz", c.p50, `tela ${passos.p50} de ${total}`],
+        ["75% do quiz", c.p75, `tela ${passos.p75} de ${total}`],
+        ["Viram o paywall", c.paywall, "fim do quiz"],
+        ["Pagaram", c.pagaram, c.receita !== null ? brl(c.receita) : "PostHog"],
       ];
-      const pct = (a, b) => b ? (a / b * 100).toLocaleString("pt-BR", { maximumFractionDigits: a / b < 0.1 ? 1 : 0 }) + "%" : "–";
-      const corpo = linhas.map(([nome, sub, n], i) => `
-        <div class="etapa">${nome}<small>${esc(sub)}</small></div>
-        <div class="trilho"><div class="barra" style="width:${abriram ? Math.min(100, n / abriram * 100) * 0.85 : 0}%;background:${CORES[0]}"><span>${fmt(n)}</span></div></div>
-        <div class="pct">${i ? pct(n, abriram) : "100%"}</div>
-        <div class="pct suave">${i ? pct(n, linhas[i - 1][2]) : ""}</div>`).join("");
+      // A maior queda entre duas etapas (só com gente suficiente para não ser acaso).
+      const taxas = app.slice(1).map(([, n], i) => app[i][1] ? n / app[i][1] : null);
+      const valida = taxas.filter((t, i) => t !== null && app[i][1] >= 3);
+      const pior = valida.length ? Math.min(...valida) : null;
+      const cadeia = app.map(([rotulo, n, extra], i) => {
+        const card = etapa(rotulo, fmt(n), extra, i === app.length - 1 ? "fim" : "");
+        if (!i) return card;
+        const t = taxas[i - 1];
+        const queda = pior !== null && t === pior && app[i - 1][1] >= 3 && t < 1;
+        return `<div class="seta ${queda ? "queda" : ""}" title="${fmt(n)} de ${fmt(app[i - 1][1])} da etapa anterior"><span>${t === null ? "–" : Math.round(t * 100) + "%"}</span>${queda ? "<small>maior queda</small>" : ""}</div>` + card;
+      }).join("");
       return antes + `
-        <div class="funil">
-          <div class="cab">Dentro do app</div><div></div><div class="cab">do início</div><div class="cab pct-ant">da etapa anterior</div>
-          ${corpo}
-        </div>
-        <div class="explica" style="margin-top:12px">As etapas vêm de lugares diferentes (site, PostHog e RevenueCat), então são quantidades do período, não as mesmas pessoas seguidas de ponta a ponta. Quem abriu o app nos últimos dias ainda pode avançar no quiz e comprar. Versões de teste e compras da sandbox ficam de fora.</div>`;
+        <div class="grupo-titulo">Dentro do app · ${c.abriram ? `${pctTxt(c.pagaram, c.abriram)} de quem abriu pagou` : "ninguém abriu no período"}</div>
+        <div class="cadeia">${cadeia}</div>
+        <div class="explica">O % entre as etapas é quantos passaram para a seguinte. Site, PostHog e RevenueCat são fontes diferentes, então são quantidades do período, não as mesmas pessoas seguidas de ponta a ponta. Versões de teste e compras da sandbox ficam de fora.</div>`;
     }
 
-    // O funil de cada dia, do mais recente para trás (últimos 30 dias, independente do
-    // período lá em cima), para ver todo dia se algo furou. Duas marcas:
-    //  - célula amarela: a taxa daquele dia (sobre quem abriu o app) ficou abaixo de 60% da
-    //    taxa dos 30 dias (só em dia com pelo menos 3 aberturas, para não alarmar à toa);
-    //  - ⚠︎ no dia: PostHog e RevenueCat discordam em quantos abriram o app (diferença de 3 ou
-    //    mais e de mais da metade), sinal de que a contagem quebrou, e não de que o app piorou.
+    // Dia a dia, para bater o olho todo dia: um cartão por número com os últimos 30 dias em
+    // barrinhas. O número grande é ONTEM (hoje ainda está pela metade) e o selo compara com a
+    // média dos 7 dias antes dele: "abaixo" se ficou em menos da metade, "acima" se passou de
+    // uma vez e meia (só com média de pelo menos 2, para não alarmar à toa com pouco volume).
+    // A faixa do topo junta os alertas, inclusive PostHog e RevenueCat discordando (contagem
+    // quebrada, e não o app piorando).
     function funilDiario(d, hoje) {
-      const f = d.funnel ?? {};
       const DIAS = 30;
       const ontem = somaDias(hoje, -1);
-      const lista = Array.from({ length: DIAS }, (_, i) => somaDias(hoje, -i));
-      const ini = lista[lista.length - 1];
-      const porDia = (rows, campo, chave = "date") => {
-        const m = {};
-        for (const r of rows ?? []) if (r[chave] >= ini) m[r[chave]] = (m[r[chave]] ?? 0) + Number(r[campo]);
-        return m;
-      };
-      const views = porDia(d.daily, "views");
-      const novas = porDia(f.site, "new_visitors");
-      const cliques = porDia(d.clicks, "clicks");
-      const app = Object.fromEntries((f.app ?? []).map((r) => [r.day, r]));
-      const rc = f.purchases ?? {};
-      const etapas = [["p25", "25%"], ["p50", "50%"], ["p75", "75%"], ["paywall", "Paywall"]];
-      const tot = (k) => lista.reduce((s, dia) => s + (app[dia]?.[k] ?? 0), 0);
-      const media = Object.fromEntries(etapas.map(([k]) => [k, tot("opened") ? tot(k) / tot("opened") : 0]));
-      const brl = (n) => n ? n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }) : "–";
-      const n0 = (n) => n ? fmt(n) : "–";
+      const dias = Array.from({ length: DIAS }, (_, i) => somaDias(hoje, -(DIAS - 1 - i)));
+      const porDia = dias.map((dia) => ({ dia, ...contas(d, dia, dia) }));
+      const temApp = porDia[0].abriram !== null;
+      const pct = (a, b) => b ? a / b : null;
+      const metricas = [
+        { rot: "Novas no site", v: (x) => x.novas },
+        { rot: "Abriram o app", v: (x) => x.abriram, so: temApp },
+        { rot: "Chegaram ao paywall", v: (x) => x.paywall, so: temApp, sub: (x) => x.abriram ? `${pctTxt(x.paywall, x.abriram)} de quem abriu` : "" },
+        { rot: "Pagaram", v: (x) => x.pagaram, so: temApp, sub: (x) => x.receita ? brl(x.receita) : "" },
+        { rot: "Views nos vídeos", v: (x) => x.views, semHoje: true },
+        { rot: "Cliques nos links da bio", v: (x) => x.cliques },
+      ].filter((m) => m.so !== false);
 
-      const linhas = lista.map((dia) => {
-        const a = app[dia] ?? { opened: 0 };
-        const rcNovos = rc.customers?.[dia] ?? 0;
-        const furo = f.app && f.purchases && Math.abs(a.opened - rcNovos) >= 3 && Math.abs(a.opened - rcNovos) > Math.max(a.opened, rcNovos) / 2;
-        const quiz = etapas.map(([k]) => {
-          const n = a[k] ?? 0;
-          if (!a.opened) return `<td>–</td>`;
-          const taxa = n / a.opened;
-          const baixo = a.opened >= 3 && media[k] > 0 && taxa < media[k] * 0.6;
-          return `<td class="${baixo ? "baixo" : ""}" title="média dos 30 dias: ${Math.round(media[k] * 100)}%">${fmt(n)}<small>${Math.round(taxa * 100)}%</small></td>`;
-        }).join("");
-        const nomeDia = new Date(dia + "T12:00:00Z").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" });
-        return `<tr class="${dia === hoje ? "hoje" : ""} ${furo ? "furo" : ""}" ${furo ? `title="PostHog e RevenueCat discordam neste dia: a contagem pode ter quebrado"` : ""}>
-          <td>${dia === hoje ? "Hoje <small>até agora</small>" : nomeDia}</td>
-          <td class="ini">${dia > ontem ? "–" : n0(views[dia])}</td>
-          <td>${n0(novas[dia])}</td>
-          <td>${n0(cliques[dia])}</td>
-          <td class="ini"><b>${n0(a.opened)}</b>${f.purchases ? `<small>RC ${rcNovos}</small>` : ""}</td>
-          ${quiz}
-          <td class="ini"><b>${n0(f.purchases ? (rc.paid?.[dia] ?? 0) : (a.bought ?? 0))}</b></td>
-          <td>${brl(rc.revenue?.[dia] ?? 0)}</td>
-        </tr>`;
+      const alertas = [];
+      const cartoes = metricas.map((m) => {
+        const serie = porDia.map((x) => m.v(x) ?? 0);
+        const iOntem = DIAS - 2;
+        const valor = serie[iOntem];
+        const anteriores = serie.slice(iOntem - 7, iOntem);
+        const media = anteriores.reduce((s, v) => s + v, 0) / anteriores.length;
+        let selo = ["normal", "normal"];
+        if (media >= 2 && valor < media * 0.5) { selo = ["baixo", "abaixo do normal"]; alertas.push(`${m.rot}: ${fmt(valor)} ontem, quando a média é ${media.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}`); }
+        else if (media >= 2 && valor > media * 1.5) selo = ["alto", "acima do normal"];
+        else if (media < 2) selo = ["normal", "pouco volume"];
+        return `
+          <div class="mini">
+            <div class="rotulo">${m.rot}</div>
+            <div class="linha"><span class="valor">${fmt(valor)}</span><span class="quando">ontem${m.sub && m.sub(porDia[iOntem]) ? " · " + esc(m.sub(porDia[iOntem])) : ""}</span><span class="selo ${selo[0]}">${selo[1]}</span></div>
+            <div class="media">média dos 7 dias antes: ${media.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}${m.semHoje ? "" : ` · hoje até agora: ${fmt(serie[DIAS - 1])}`}</div>
+            ${barrinhas(dias, serie, iOntem, m.semHoje)}
+            <div class="eixo-dias"><span>${diaBR(dias[0])}</span><span>hoje</span></div>
+          </div>`;
       }).join("");
 
-      return `
-        <div class="rolagem"><table class="dia-a-dia por-creator">
-          <thead>
-            <tr class="grupo"><th></th><th class="ini" colspan="3">Antes do app</th><th class="ini" colspan="5">Dentro do app</th><th class="ini" colspan="2">Compras</th></tr>
-            <tr><th>Dia</th><th class="ini">Views</th><th>Novas no site</th><th>Cliques</th>
-              <th class="ini">Abriram</th>${etapas.map(([, t]) => `<th>${t}</th>`).join("")}
-              <th class="ini">Pagaram</th><th>Receita</th></tr>
-          </thead>
-          <tbody>${linhas}</tbody>
-        </table></div>
-        <div class="explica" style="margin-top:10px">Últimos 30 dias. No quiz e no paywall, o % é sobre quem abriu o app naquele dia; em amarelo, o dia que ficou bem abaixo da média dos 30 dias (passe o mouse para ver a média). "RC" é quantos clientes novos o RevenueCat viu no dia: se ele e o "Abriram" do PostHog discordam muito, o dia ganha ⚠︎, sinal de que a contagem pode ter quebrado. Views do dia só fecham na coleta do dia seguinte. O RevenueCat fecha o dia pelo horário de Londres, então perto da meia-noite um ou outro cliente cai no dia vizinho.</div>`;
+      if (temApp) {
+        const furos = porDia.slice(-8).filter((x) => x.rcNovos !== null && Math.abs(x.abriram - x.rcNovos) >= 3 && Math.abs(x.abriram - x.rcNovos) > Math.max(x.abriram, x.rcNovos) / 2);
+        for (const x of furos) alertas.push(`${diaBR(x.dia)}: o PostHog viu ${x.abriram} abrindo o app e o RevenueCat ${x.rcNovos}. A contagem pode ter quebrado.`);
+      }
+      const saude = alertas.length
+        ? `<div class="saude mal"><span>⚠︎</span><div><b>Vale olhar</b><ul>${alertas.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></div></div>`
+        : `<div class="saude ok"><span>✓</span><div><b>Ontem foi um dia normal</b>Nenhum número caiu para menos da metade da média, e as contagens batem.</div></div>`;
+
+      const tabela = `
+        <details class="numeros-dia"><summary>Ver os números de cada dia</summary>
+          <div class="rolagem"><table>
+            <thead><tr><th>Dia</th><th>Views</th><th>Novas no site</th><th>Cliques</th>${temApp ? "<th>Abriram</th><th>25%</th><th>50%</th><th>75%</th><th>Paywall</th><th>Pagaram</th><th>Receita</th>" : ""}</tr></thead>
+            <tbody>${[...porDia].reverse().map((x) => `<tr><td>${x.dia === hoje ? "Hoje" : new Date(x.dia + "T12:00:00Z").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" })}</td>
+              <td>${x.dia >= hoje ? "–" : fmt(x.views)}</td><td>${fmt(x.novas)}</td><td>${fmt(x.cliques)}</td>
+              ${temApp ? `<td>${fmt(x.abriram)}</td><td>${fmt(x.p25)}</td><td>${fmt(x.p50)}</td><td>${fmt(x.p75)}</td><td>${fmt(x.paywall)}</td><td>${fmt(x.pagaram)}</td><td>${x.receita ? brl(x.receita) : "–"}</td>` : ""}</tr>`).join("")}</tbody>
+          </table></div>
+        </details>`;
+
+      return saude + `<div class="mini-grade">${cartoes}</div>` + tabela +
+        `<div class="explica" style="margin-top:10px">O número grande é sempre o de ontem, porque hoje ainda não acabou (a barra de hoje fica mais clara). Views só fecham na coleta das 5h do dia seguinte. Passe o mouse nas barras para ver cada dia.</div>`;
+    }
+
+    // Barrinhas dos 30 dias, com a de ontem destacada e a de hoje mais clara.
+    function barrinhas(dias, serie, iDestaque, semHoje) {
+      const W = 300, H = 54, n = serie.length, gap = 2, w = (W - gap * (n - 1)) / n;
+      const max = Math.max(1, ...serie);
+      return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="últimos ${n} dias">
+        <line x1="0" x2="${W}" y1="${H - 0.5}" y2="${H - 0.5}" stroke="var(--linha)" stroke-width="1"/>
+        ${serie.map((v, i) => {
+          const hoje = i === n - 1;
+          if (hoje && semHoje) return "";
+          const h = v ? Math.max(2, v / max * (H - 4)) : 0;
+          const x = i * (w + gap);
+          const cor = i === iDestaque ? "var(--tinta)" : CORES[0];
+          return `<g><rect x="${x}" y="0" width="${w}" height="${H}" fill="transparent"/>${h ? `<rect x="${x}" y="${H - h}" width="${w}" height="${h}" rx="1.5" fill="${cor}" opacity="${hoje ? 0.35 : 1}"/>` : ""}<title>${new Date(dias[i] + "T12:00:00Z").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" })}${hoje ? " (até agora)" : ""}: ${fmt(v)}</title></g>`;
+        }).join("")}
+      </svg>`;
     }
 
     function avatar(c, cor) {
