@@ -201,6 +201,7 @@
             </div>
             <div class="direita periodo">
               ${PERIODOS.map(([n, t]) => `<button data-dias="${n}" aria-pressed="${dias === n}">${t}</button>`).join("")}
+              <button id="sair" title="Apaga a senha guardada neste navegador">Sair</button>
             </div>
           </div>
         </header>
@@ -240,7 +241,8 @@
           <div class="rodape-info">Views por dia: diferença entre uma coleta e a seguinte, todo dia às 5h. Post antigo que entrou na primeira coleta conta no total, não no gráfico. Instagram: só reels.</div>
         </main>`;
 
-      document.querySelectorAll(".periodo button").forEach((b) => b.onclick = () => { dias = Number(b.dataset.dias); desenhar(); });
+      document.getElementById("sair").onclick = () => { localStorage.removeItem(CHAVE); dados = null; entrar(); };
+      document.querySelectorAll(".periodo button[data-dias]").forEach((b) => b.onclick = () => { dias = Number(b.dataset.dias); desenhar(); });
       document.getElementById("fCreator").onchange = (e) => { filtroCreator = e.target.value; desenhar(); };
       document.getElementById("fRede").onchange = (e) => { filtroRede = e.target.value; desenhar(); };
       grafico(creators.filter((c) => daCreator({ creator_id: c.id })), cor, dailyF, inicio, fim);
