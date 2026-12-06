@@ -81,6 +81,15 @@
     .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .filtros select { font: inherit; font-size: 14px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--linha); background: #fff; }
     .aviso { background: var(--alerta-fundo); color: var(--alerta); border-radius: 12px; padding: 10px 14px; font-size: 14px; margin-bottom: 18px; }
+    .explica { font-size: 13px; color: var(--suave); align-self: center; }
+    .redes-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 18px; margin-bottom: 18px; }
+    .rede-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+    .rede-topo h2 { margin: 0; }
+    .rede-topo div { font-size: 14px; color: var(--suave); }
+    .rede-topo b { color: var(--tinta); }
+    a.quem { color: var(--tinta); text-decoration: none; }
+    a.quem:hover .nome { text-decoration: underline; }
+    .rede { overflow-x: auto; }
     .rodape-info { font-size: 13px; color: var(--suave); text-align: center; margin-top: 10px; }
     /* Entrada */
     .entrada { max-width: 360px; margin: 12vh auto 0; text-align: center; padding: 0 20px; }
@@ -94,6 +103,7 @@
       .numeros { grid-template-columns: repeat(2, 1fr); }
       .numero .valor { font-size: 24px; }
       .topo .direita { margin-left: 0; width: 100%; }
+      .redes-grade { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -106,13 +116,13 @@
     // Cor de cada creator pela ordem de cadastro, fixa: um filtro nunca repinta ninguém.
     const CORES = ["--c1", "--c2", "--c3", "--c4", "--c5", "--c6"].map((v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim());
     const REDES = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube" };
-    const PERIODOS = [[7, "7 dias"], [30, "30 dias"], [90, "90 dias"]];
+    const PERIODOS = [[7, "7 dias"], [30, "30 dias"], [90, "90 dias"], [0, "Tudo"]];
+    const COR_REDE = { tiktok: CORES[0], instagram: CORES[1], youtube: CORES[2] };
 
     const app = document.getElementById("app");
     let dados = null;
     let dias = 30;
     let filtroCreator = "todas";
-    let filtroRede = "todas";
 
     const fmt = (n) => Math.round(n).toLocaleString("pt-BR");
     const curto = (n) => n >= 1e6 ? (n / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mi"
@@ -157,39 +167,30 @@
 
     function desenhar() {
       const { creators, videos, daily, today, runs } = dados;
-      const cor = Object.fromEntries(creators.map((c, i) => [c.id, CORES[i % CORES.length]]));
-      // Hoje só ganha views com a coleta de amanhã: o período fecha ontem.
-      const fim = somaDias(today, -1);
-      const inicio = somaDias(fim, -(dias - 1));
-      const inicioAnterior = somaDias(inicio, -dias);
-
-      const naRede = (r) => filtroRede === "todas" || r.platform === filtroRede;
       const daCreator = (r) => filtroCreator === "todas" || r.creator_id === filtroCreator;
-      const dailyF = daily.filter((d) => naRede(d) && daCreator(d));
-      const videosF = videos.filter((v) => naRede(v) && daCreator(v));
+      // Período: posts PUBLICADOS nos últimos N dias (contando hoje). Views = o número atual
+      // de cada um desses posts. Assim o período nunca passa do total e bate com a rede.
+      const inicio = dias ? somaDias(today, -(dias - 1)) : "0000-00-00";
+      const noPeriodo = (v) => { const d = diaSP(v.posted_at); return d && d >= inicio && d <= today; };
+      const posts = videos.filter((v) => daCreator(v) && noPeriodo(v));
+      const soma = (lista) => lista.reduce((s, v) => s + Number(v.views), 0);
+      const redesComPost = Object.keys(REDES).filter((r) => r !== "youtube" || videos.some((v) => v.platform === "youtube"));
+      const porRede = (lista) => redesComPost.map((r) => {
+        const l = lista.filter((v) => v.platform === r);
+        return `${REDES[r]} ${curto(soma(l))}`;
+      }).join(" · ");
+      const melhor = [...posts].sort((a, b) => b.views - a.views)[0];
+      const nome = Object.fromEntries(creators.map((c) => [c.id, c.name]));
+      const cor = Object.fromEntries(creators.map((c, i) => [c.id, CORES[i % CORES.length]]));
 
-      const viewsEntre = (a, b, lista = dailyF) => lista.filter((d) => d.date >= a && d.date <= b).reduce((s, d) => s + d.views, 0);
-      const postsEntre = (a, b, lista = videosF) => lista.filter((v) => { const d = diaSP(v.posted_at); return d && d >= a && d <= b; }).length;
-
-      const viewsPeriodo = viewsEntre(inicio, fim);
-      const viewsAntes = viewsEntre(inicioAnterior, somaDias(inicio, -1));
-      const postsPeriodo = postsEntre(inicio, today);
-      const totalViews = videosF.reduce((s, v) => s + Number(v.views), 0);
-      const primeiraMedida = daily.length ? daily.reduce((m, d) => d.date < m ? d.date : m, daily[0].date) : null;
-      const temHistorico = primeiraMedida && primeiraMedida <= inicioAnterior;
-      const variacao = temHistorico && viewsAntes > 0 ? Math.round((viewsPeriodo / viewsAntes - 1) * 100) : null;
-
-      // Última coleta de cada rede de cada creator
       const ultima = {};
       for (const run of runs) for (const r of run.results ?? []) {
         const k = `${r.creator}|${r.platform}`;
-        if (r.creator && !ultima[k]) ultima[k] = { ...r, quando: run.started_at };
+        if (r.creator && !ultima[k]) ultima[k] = r;
       }
       const falhas = Object.values(ultima).filter((r) => !r.ok);
       const ultimaColeta = runs[0]?.started_at;
-
-      const opcoesCreator = creators.map((c) => `<option value="${c.id}" ${filtroCreator === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("");
-      const opcoesRede = Object.entries(REDES).map(([k, v]) => `<option value="${k}" ${filtroRede === k ? "selected" : ""}>${v}</option>`).join("");
+      const rotuloPeriodo = dias ? `nos últimos ${dias} dias` : "desde o começo";
 
       app.innerHTML = `
         <header class="topo">
@@ -197,7 +198,7 @@
             <img src="/icone.png" alt="">
             <div>
               <h1>Creators</h1>
-              <div class="sub">${ultimaColeta ? "Última coleta: " + new Date(ultimaColeta).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "Ainda sem coleta"}</div>
+              <div class="sub">${ultimaColeta ? "Números de " + new Date(ultimaColeta).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + " · atualiza todo dia às 5h" : "Ainda sem coleta"}</div>
             </div>
             <div class="direita periodo">
               ${PERIODOS.map(([n, t]) => `<button data-dias="${n}" aria-pressed="${dias === n}">${t}</button>`).join("")}
@@ -208,44 +209,44 @@
         <main class="conteudo">
           ${falhas.length ? `<div class="aviso">A última coleta falhou em: ${falhas.map((f) => `${esc(f.creator)} (${REDES[f.platform]})`).join(", ")}. Os números dessas contas podem estar desatualizados.</div>` : ""}
           <div class="filtros">
-            <select id="fCreator"><option value="todas">Todas as creators</option>${opcoesCreator}</select>
-            <select id="fRede"><option value="todas">Todas as redes</option>${opcoesRede}</select>
+            <select id="fCreator"><option value="todas">Todas as creators</option>${creators.map((c) => `<option value="${c.id}" ${filtroCreator === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>
+            <span class="explica">Posts publicados ${rotuloPeriodo} e as views que eles têm hoje.</span>
           </div>
           <section class="numeros">
-            <div class="cartao numero"><div class="rotulo">Views nos últimos ${dias} dias</div><div class="valor">${fmt(viewsPeriodo)}</div>
-              <div class="extra">${variacao === null ? "até ontem" : (variacao >= 0 ? "▲ " : "▼ ") + Math.abs(variacao) + "% sobre os " + dias + " dias anteriores"}</div></div>
-            <div class="cartao numero"><div class="rotulo">Posts nos últimos ${dias} dias</div><div class="valor">${fmt(postsPeriodo)}</div>
-              <div class="extra">${postsPeriodo ? curto(viewsPeriodo / Math.max(postsPeriodo, 1)) + " views por post" : "&nbsp;"}</div></div>
-            <div class="cartao numero"><div class="rotulo">Views de todos os posts</div><div class="valor">${curto(totalViews)}</div>
-              <div class="extra">somando cada post desde que saiu</div></div>
-            <div class="cartao numero"><div class="rotulo">Posts no total</div><div class="valor">${fmt(videosF.length)}</div>
-              <div class="extra">${videosF.length ? curto(totalViews / videosF.length) + " views por post" : "&nbsp;"}</div></div>
+            <div class="cartao numero"><div class="rotulo">Views</div><div class="valor">${fmt(soma(posts))}</div><div class="extra">${porRede(posts)}</div></div>
+            <div class="cartao numero"><div class="rotulo">Posts</div><div class="valor">${posts.length}</div>
+              <div class="extra">${redesComPost.map((r) => `${REDES[r]} ${posts.filter((v) => v.platform === r).length}`).join(" · ")}</div></div>
+            <div class="cartao numero"><div class="rotulo">Média por post</div><div class="valor">${posts.length ? fmt(soma(posts) / posts.length) : "–"}</div><div class="extra">views</div></div>
+            <div class="cartao numero"><div class="rotulo">Melhor post</div><div class="valor">${melhor ? fmt(melhor.views) : "–"}</div>
+              <div class="extra">${melhor ? `${esc(nome[melhor.creator_id])} · ${REDES[melhor.platform]}` : "&nbsp;"}</div></div>
           </section>
 
+          <div class="redes-grade">
+            ${redesComPost.map((r) => cartaoRede(r, creators, cor, posts, videos.filter(daCreator))).join("")}
+          </div>
+
           <section class="cartao bloco">
-            <h2>Views por dia</h2>
-            <div class="legenda">${creators.filter((c) => daCreator({ creator_id: c.id })).map((c) => `<span><i style="background:${cor[c.id]}"></i>${esc(c.name)}</span>`).join("")}</div>
+            <h2>Views ganhas por dia</h2>
+            <div class="explica" style="margin:-6px 0 10px">Quanto as views de todos os posts subiram em cada dia, até ontem (o dia de hoje fecha na coleta de amanhã).</div>
+            <div class="legenda">${redesComPost.map((r) => `<span><i style="background:${COR_REDE[r]}"></i>${REDES[r]}</span>`).join("")}</div>
             <div id="grafico"></div>
           </section>
 
           <section class="cartao bloco">
-            <h2>Por creator</h2>
-            <div class="rolagem">${tabela(creators, cor, inicio, fim, inicioAnterior, naRede)}</div>
+            <h2>Melhores posts ${rotuloPeriodo}</h2>
+            <div id="posts">${melhores(creators, cor, posts)}</div>
           </section>
 
-          <section class="cartao bloco">
-            <h2>Melhores posts publicados nos últimos ${dias} dias</h2>
-            <div id="posts">${melhores(creators, cor, videosF, inicio, fim)}</div>
-          </section>
-
-          <div class="rodape-info">Views por dia: diferença entre uma coleta e a seguinte, todo dia às 5h. Post antigo que entrou na primeira coleta conta no total, não no gráfico. Instagram: só reels.</div>
+          <div class="rodape-info">Instagram: só reels. Post apagado pela creator sai das contas.</div>
         </main>`;
 
       document.getElementById("sair").onclick = () => { localStorage.removeItem(CHAVE); dados = null; entrar(); };
       document.querySelectorAll(".periodo button[data-dias]").forEach((b) => b.onclick = () => { dias = Number(b.dataset.dias); desenhar(); });
       document.getElementById("fCreator").onchange = (e) => { filtroCreator = e.target.value; desenhar(); };
-      document.getElementById("fRede").onchange = (e) => { filtroRede = e.target.value; desenhar(); };
-      grafico(creators.filter((c) => daCreator({ creator_id: c.id })), cor, dailyF, inicio, fim);
+      const fim = somaDias(today, -1);
+      const primeiro = daily.length ? daily.reduce((m, d) => d.date < m ? d.date : m, daily[0].date) : fim;
+      const inicioGrafico = dias ? somaDias(fim, -(dias - 1)) : (primeiro < somaDias(fim, -13) ? primeiro : somaDias(fim, -13));
+      grafico(redesComPost, daily.filter(daCreator), inicioGrafico, fim);
     }
 
     function avatar(c, cor) {
@@ -256,53 +257,43 @@
     }
 
     function linkPerfil(rede, h) {
-      if (!h) return "";
-      const url = rede === "tiktok" ? `https://www.tiktok.com/@${h}` : rede === "instagram" ? `https://www.instagram.com/${h}` : `https://www.youtube.com/@${h}`;
-      return `<a href="${url}" target="_blank" rel="noopener">${REDES[rede]}</a>`;
+      return rede === "tiktok" ? `https://www.tiktok.com/@${h}` : rede === "instagram" ? `https://www.instagram.com/${h}` : `https://www.youtube.com/@${h}`;
     }
 
-    function tabela(creators, cor, inicio, fim, inicioAnterior, naRede) {
-      const { daily, videos, today } = dados;
-      const linhas = creators.map((c) => {
-        const d = daily.filter((x) => x.creator_id === c.id && naRede(x));
-        const v = videos.filter((x) => x.creator_id === c.id && naRede(x));
-        const vp = d.filter((x) => x.date >= inicio && x.date <= fim).reduce((s, x) => s + x.views, 0);
-        const pp = v.filter((x) => { const k = diaSP(x.posted_at); return k && k >= inicio && k <= today; }).length;
-        const tv = v.reduce((s, x) => s + Number(x.views), 0);
-        const ultimo = v.map((x) => x.posted_at).filter(Boolean).sort().pop();
-        const diasSem = ultimo ? Math.round((Date.parse(today + "T12:00:00Z") - Date.parse(diaSP(ultimo) + "T12:00:00Z")) / 864e5) : null;
-        const porRede = Object.keys(REDES).filter((r) => c[`${r}_handle`] && naRede({ platform: r })).map((r) => {
-          const vr = v.filter((x) => x.platform === r);
-          const viewsR = d.filter((x) => x.platform === r && x.date >= inicio && x.date <= fim).reduce((s, x) => s + x.views, 0);
-          return `${REDES[r]}: ${curto(viewsR)} views · ${vr.length} posts`;
-        }).join(" &nbsp;|&nbsp; ");
-        return { c, vp, pp, tv, n: v.length, diasSem, porRede };
-      }).sort((a, b) => b.vp - a.vp || b.tv - a.tv);
-
-      return `<table>
-        <thead><tr><th>Creator</th><th>Views (${dias}d)</th><th>Posts (${dias}d)</th><th>Views por post (${dias}d)</th><th>Views totais</th><th>Posts totais</th><th>Último post</th></tr></thead>
-        <tbody>${linhas.map(({ c, vp, pp, tv, n, diasSem, porRede }) => `
-          <tr>
-            <td><div class="quem">${avatar(c, cor[c.id])}<div><div class="nome">${esc(c.name)}</div>
-              <div class="redes">${["tiktok", "instagram", "youtube"].map((r) => linkPerfil(r, c[`${r}_handle`])).join("")}</div></div></div></td>
-            <td class="forte">${fmt(vp)}</td>
-            <td>${pp}</td>
-            <td>${pp ? curto(vp / pp) : "–"}</td>
-            <td>${curto(tv)}</td>
-            <td>${n}</td>
-            <td>${diasSem === null ? "–" : diasSem === 0 ? "hoje" : diasSem === 1 ? "ontem" : `há ${diasSem} dias`}</td>
-          </tr>
-          <tr class="sub-linha"><td colspan="7">${porRede}</td></tr>`).join("")}
-        </tbody></table>`;
+    // Um cartão por rede: cada creator com os posts do período e as views deles.
+    function cartaoRede(rede, creators, cor, posts, todos) {
+      const { today } = dados;
+      const daRede = posts.filter((v) => v.platform === rede);
+      const total = daRede.reduce((s, v) => s + Number(v.views), 0);
+      const linhas = creators.filter((c) => c[`${rede}_handle`] && (filtroCreator === "todas" || c.id === filtroCreator)).map((c) => {
+        const p = daRede.filter((v) => v.creator_id === c.id);
+        const views = p.reduce((s, v) => s + Number(v.views), 0);
+        const melhor = p.reduce((m, v) => Math.max(m, Number(v.views)), 0);
+        const ultimo = todos.filter((v) => v.creator_id === c.id && v.platform === rede).map((v) => diaSP(v.posted_at)).filter(Boolean).sort().pop();
+        const diasSem = ultimo ? Math.round((Date.parse(today + "T12:00:00Z") - Date.parse(ultimo + "T12:00:00Z")) / 864e5) : null;
+        return { c, n: p.length, views, melhor, diasSem };
+      }).sort((a, b) => b.views - a.views || b.n - a.n);
+      return `<section class="cartao rede">
+        <div class="rede-topo"><h2>${REDES[rede]}</h2><div><b>${fmt(total)}</b> views · <b>${daRede.length}</b> posts</div></div>
+        <table>
+          <thead><tr><th>Creator</th><th>Posts</th><th>Views</th><th>Média</th><th>Melhor</th><th>Último post</th></tr></thead>
+          <tbody>${linhas.map(({ c, n, views, melhor, diasSem }) => `
+            <tr>
+              <td><a class="quem" href="${linkPerfil(rede, c[`${rede}_handle`])}" target="_blank" rel="noopener">${avatar(c, cor[c.id])}<span class="nome">${esc(c.name)}</span></a></td>
+              <td>${n}</td>
+              <td class="forte">${fmt(views)}</td>
+              <td>${n ? fmt(views / n) : "–"}</td>
+              <td>${n ? fmt(melhor) : "–"}</td>
+              <td>${diasSem === null ? "nenhum ainda" : diasSem === 0 ? "hoje" : diasSem === 1 ? "ontem" : `há ${diasSem} dias`}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </section>`;
     }
 
-    function melhores(creators, cor, videosF, inicio, fim) {
+    function melhores(creators, cor, posts) {
       const nome = Object.fromEntries(creators.map((c) => [c.id, c.name]));
-      // Ranking pelo total de cada post, entre os que saíram no período.
-      const lista = videosF
-        .filter((v) => { const d = diaSP(v.posted_at); return d && d >= inicio; })
-        .sort((a, b) => b.views - a.views)
-        .slice(0, 12);
+      const lista = [...posts].sort((a, b) => b.views - a.views).slice(0, 12);
       if (!lista.length) return `<div class="vazio">Nenhum post nesse período.</div>`;
       return `<div class="posts">${lista.map((v) => `
         <a class="post" href="${esc(v.video_url)}" target="_blank" rel="noopener">
@@ -313,15 +304,16 @@
         </a>`).join("")}</div>`;
     }
 
-    function grafico(creators, cor, daily, inicio, fim) {
+    // Barras empilhadas por rede: quanto as views subiram em cada dia.
+    function grafico(redes, daily, inicio, fim) {
       const el = document.getElementById("grafico");
       const datas = [];
       for (let d = inicio; d <= fim; d = somaDias(d, 1)) datas.push(d);
       const porDia = datas.map((d) => {
         const linha = { date: d, total: 0, partes: [] };
-        for (const c of creators) {
-          const v = daily.filter((x) => x.date === d && x.creator_id === c.id).reduce((s, x) => s + x.views, 0);
-          linha.partes.push({ c, v });
+        for (const r of redes) {
+          const v = daily.filter((x) => x.date === d && x.platform === r).reduce((s, x) => s + x.views, 0);
+          linha.partes.push({ nome: REDES[r], cor: COR_REDE[r], v });
           linha.total += v;
         }
         return linha;
@@ -335,7 +327,7 @@
       const y = (v) => base - (v / teto) * (base - topo);
       const largura = (W - esq) / datas.length;
       const barra = Math.max(2, Math.min(28, largura - 2));
-      let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Views por dia, por creator">`;
+      let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Views ganhas por dia, por rede">`;
       for (let v = 0; v <= teto; v += passo) {
         svg += `<line x1="${esq}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grade)" stroke-width="1"/>`;
         svg += `<text class="eixo" x="${esq - 8}" y="${y(v) + 4}" text-anchor="end">${curto(v)}</text>`;
@@ -350,7 +342,7 @@
           const h = Math.max(0, y0 - y1 - (j > 0 ? 2 : 0));
           // A última parte de cima leva o canto arredondado.
           const r = j === partes.length - 1 ? Math.min(4, h, barra / 2) : 0;
-          svg += caminho(x, y1, barra, h, r, p.c.id && cor[p.c.id]);
+          svg += caminho(x, y1, barra, h, r, p.cor);
           acum += p.v;
         });
         if (i % cadaRotulo === 0) svg += `<text class="eixo" x="${x + barra / 2}" y="${H - 6}" text-anchor="middle">${diaBR(d.date)}</text>`;
@@ -364,7 +356,7 @@
         r.onmouseenter = r.onmousemove = (e) => {
           const d = porDia[r.dataset.i];
           dica.innerHTML = `<b>${new Date(d.date + "T12:00:00Z").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" })} · ${fmt(d.total)}</b>` +
-            d.partes.filter((p) => p.v > 0).sort((a, b) => b.v - a.v).map((p) => `<div class="l"><span><i style="background:${cor[p.c.id]}"></i>${esc(p.c.name)}</span><span>${fmt(p.v)}</span></div>`).join("");
+            d.partes.filter((p) => p.v > 0).sort((a, b) => b.v - a.v).map((p) => `<div class="l"><span><i style="background:${p.cor}"></i>${p.nome}</span><span>${fmt(p.v)}</span></div>`).join("");
           dica.style.display = "block";
           const caixa = el.getBoundingClientRect();
           let left = e.clientX - caixa.left + 14;
