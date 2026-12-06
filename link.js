@@ -29,6 +29,23 @@
   const android = /Android/.test(ua);
 
   const code = document.currentScript && document.currentScript.dataset.code;
+  const platform = ios ? "ios" : android ? "android" : "outro";
+
+  // Visita ao site (funil da /equipe): conta uma vez por visita, e diz se é a primeira
+  // vez deste navegador. Só um marcador no próprio navegador, nada que identifique a pessoa.
+  let primeiraDaVisita = true, nova = false;
+  try {
+    primeiraDaVisita = sessionStorage.getItem("falativa.visita") !== "1";
+    sessionStorage.setItem("falativa.visita", "1");
+    nova = localStorage.getItem("falativa.visitou") !== "1";
+    localStorage.setItem("falativa.visitou", "1");
+  } catch (_) {}
+  const rpc = (fn, body) => fetch(`${SERVER}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    keepalive: true,
+    headers: { apikey: PUBLIC_KEY, Authorization: `Bearer ${PUBLIC_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  }).catch(() => {});
 
   if (code) {
     // Página de um link: conta (uma vez por visita) e segue.
@@ -38,18 +55,16 @@
     let jaContou = false;
     try { jaContou = sessionStorage.getItem(chave) === "1"; sessionStorage.setItem(chave, "1"); } catch (_) {}
     if (jaContou) return seguir();
-    const conta = fetch(`${SERVER}/rest/v1/rpc/team_link_click`, {
-      method: "POST",
-      keepalive: true,
-      headers: { apikey: PUBLIC_KEY, Authorization: `Bearer ${PUBLIC_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_code: code, p_platform: ios ? "ios" : android ? "android" : "outro" }),
-    }).catch(() => {});
+    const conta = rpc("team_link_click", { p_code: code, p_platform: platform, p_new: nova });
     // Nunca segura a pessoa: no máximo 800 ms esperando o servidor.
     Promise.race([conta, new Promise((r) => setTimeout(r, 800))]).then(seguir);
     return;
   }
 
-  // Página inicial: o botão leva a etiqueta de quem trouxe a pessoa.
+  // Página inicial: conta a visita (se a pessoa não veio agora de um link, que já contou).
+  if (primeiraDaVisita) rpc("team_site_visit", { p_platform: platform, p_new: nova });
+
+  // O botão leva a etiqueta de quem trouxe a pessoa.
   let veio = new URLSearchParams(location.search).get("c");
   try {
     if (valid(veio)) sessionStorage.setItem("falativa.code", veio);
