@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Equipe · Falativa</title>
+  <meta name="theme-color" content="#FFE04D">
+  <link rel="icon" href="/icone.png">
+  <link rel="stylesheet" href="/estilo.css">
+  <style>
+    /* Painel das creators. Dados da função `team` do Supabase (ver supabase/functions/team). */
+    :root {
+      --cartao: #ffffff;
+      --linha: #EDE6D3;
+      --grade: #F1ECDF;
+      --alerta: #8A5A00;
+      --alerta-fundo: #FFF1C9;
+      --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600;
+      --c5: #ee7fac; --c6: #008a17;
+    }
+    body.equipe { background: var(--pagina); }
+    .topo { background: var(--sol); padding: 22px 20px 26px; }
+    .topo-dentro, .conteudo { max-width: 1120px; margin: 0 auto; }
+    .topo-dentro { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .topo img { width: 44px; height: 44px; border-radius: 11px; box-shadow: 0 4px 12px rgba(28,28,33,.15); }
+    .topo h1 { margin: 0; font-size: 26px; font-weight: 900; letter-spacing: -.3px; }
+    .topo .sub { font-size: 14px; color: var(--suave); }
+    .topo .direita { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+    .periodo button {
+      font: inherit; font-size: 14px; font-weight: 700; border: 0; cursor: pointer;
+      padding: 8px 14px; border-radius: 999px; background: rgba(28,28,33,.08); color: var(--tinta);
+    }
+    .periodo button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+    .conteudo { padding: 22px 20px 60px; }
+    .cartao { background: var(--cartao); border-radius: 18px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(28,28,33,.05); }
+    h2 { font-size: 18px; font-weight: 800; margin: 0 0 12px; }
+    .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .numero .rotulo { font-size: 13px; color: var(--suave); font-weight: 600; }
+    .numero .valor { font-size: 30px; font-weight: 900; letter-spacing: -.5px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .numero .extra { font-size: 13px; color: var(--suave); }
+    .bloco { margin-bottom: 18px; }
+    .legenda { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--suave); margin-bottom: 8px; }
+    .legenda span { display: inline-flex; align-items: center; gap: 6px; }
+    .legenda i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    #grafico { position: relative; }
+    #grafico svg { display: block; width: 100%; height: 260px; overflow: visible; }
+    .eixo { font-size: 11px; fill: var(--suave); font-variant-numeric: tabular-nums; }
+    .dica-grafico {
+      position: absolute; pointer-events: none; background: var(--tinta); color: #fff; font-size: 13px;
+      border-radius: 10px; padding: 8px 10px; min-width: 150px; display: none; z-index: 2; line-height: 1.45;
+    }
+    .dica-grafico b { display: block; margin-bottom: 2px; }
+    .dica-grafico .l { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+    .dica-grafico i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 4px; }
+    .vazio { color: var(--suave); font-size: 14px; padding: 30px 0; text-align: center; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+    th { text-align: right; font-size: 12px; color: var(--suave); font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--linha); white-space: nowrap; }
+    td { text-align: right; padding: 10px 8px; border-bottom: 1px solid var(--grade); white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    tr:last-child td { border-bottom: 0; }
+    .rolagem { overflow-x: auto; }
+    .quem { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex: none; display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 14px; }
+    .quem .nome { font-weight: 800; }
+    .redes a { font-size: 12px; color: var(--suave); text-decoration: none; margin-right: 8px; }
+    .redes a:hover { text-decoration: underline; }
+    .pontinho { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+    .sub-linha td { padding-top: 0; font-size: 12px; color: var(--suave); border-bottom: 1px solid var(--grade); }
+    .forte { font-weight: 800; }
+    .posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+    .post { text-decoration: none; color: var(--tinta); display: block; }
+    .post .capa { aspect-ratio: 9 / 14; border-radius: 14px; background: var(--grade) center / cover no-repeat; position: relative; overflow: hidden; }
+    .post .capa span {
+      position: absolute; left: 8px; bottom: 8px; background: rgba(28,28,33,.82); color: #fff;
+      font-size: 13px; font-weight: 800; padding: 3px 8px; border-radius: 8px;
+    }
+    .post .capa em { position: absolute; right: 8px; top: 8px; font-style: normal; background: rgba(255,255,255,.92); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+    .post .info { font-size: 12px; color: var(--suave); margin-top: 6px; line-height: 1.35; }
+    .post .info b { color: var(--tinta); }
+    .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filtros select { font: inherit; font-size: 14px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--linha); background: #fff; }
+    .aviso { background: var(--alerta-fundo); color: var(--alerta); border-radius: 12px; padding: 10px 14px; font-size: 14px; margin-bottom: 18px; }
+    .rodape-info { font-size: 13px; color: var(--suave); text-align: center; margin-top: 10px; }
+    /* Entrada */
+    .entrada { max-width: 360px; margin: 12vh auto 0; text-align: center; padding: 0 20px; }
+    .entrada img { width: 80px; height: 80px; border-radius: 20px; box-shadow: 0 8px 24px rgba(28,28,33,.16); }
+    .entrada h1 { font-size: 28px; font-weight: 900; margin: 14px 0 4px; }
+    .entrada p { color: var(--suave); margin: 0 0 20px; }
+    .entrada input { width: 100%; font: inherit; font-size: 17px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--linha); background: #fff; text-align: center; }
+    .entrada button { width: 100%; margin-top: 10px; font: inherit; font-size: 17px; font-weight: 800; padding: 13px; border-radius: 14px; border: 0; background: var(--tinta); color: #fff; cursor: pointer; }
+    .entrada .erro { color: var(--rosa); font-size: 14px; min-height: 20px; margin-top: 10px; }
+    @media (max-width: 760px) {
+      .numeros { grid-template-columns: repeat(2, 1fr); }
+      .numero .valor { font-size: 24px; }
+      .topo .direita { margin-left: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body class="equipe">
+  <div id="app"></div>
+
+  <script>
+    const API = "https://zyohgepyisasziwzbtqp.supabase.co/functions/v1/team";
+    const CHAVE = "falativa-equipe";
+    // Cor de cada creator pela ordem de cadastro, fixa: um filtro nunca repinta ninguém.
+    const CORES = ["--c1", "--c2", "--c3", "--c4", "--c5", "--c6"].map((v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim());
+    const REDES = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube" };
+    const PERIODOS = [[7, "7 dias"], [30, "30 dias"], [90, "90 dias"]];
+
+    const app = document.getElementById("app");
+    let dados = null;
+    let dias = 30;
+    let filtroCreator = "todas";
+    let filtroRede = "todas";
+
+    const fmt = (n) => Math.round(n).toLocaleString("pt-BR");
+    const curto = (n) => n >= 1e6 ? (n / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mi"
+      : n >= 1e3 ? (n / 1e3).toLocaleString("pt-BR", { maximumFractionDigits: n >= 1e4 ? 0 : 1 }) + " mil" : fmt(n);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const somaDias = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+    const diaBR = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+    const diaSP = (iso) => iso ? new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }) : null;
+
+    function entrar(erro = "") {
+      app.innerHTML = `
+        <form class="entrada" id="form">
+          <img src="/icone.png" alt="">
+          <h1>Equipe Falativa</h1>
+          <p>Área restrita. Digite a senha para ver o painel das creators.</p>
+          <input id="codigo" type="password" autocomplete="current-password" placeholder="Senha" required>
+          <button>Entrar</button>
+          <div class="erro">${esc(erro)}</div>
+        </form>`;
+      document.getElementById("form").onsubmit = (e) => {
+        e.preventDefault();
+        localStorage.setItem(CHAVE, document.getElementById("codigo").value.trim());
+        carregar();
+      };
+      document.getElementById("codigo").focus();
+    }
+
+    async function carregar() {
+      const chave = localStorage.getItem(CHAVE);
+      if (!chave) return entrar();
+      if (!dados) app.innerHTML = `<div class="vazio" style="padding-top:30vh">Carregando…</div>`;
+      try {
+        const r = await fetch(API, { headers: { "x-team-key": chave } });
+        if (r.status === 403) { localStorage.removeItem(CHAVE); return entrar("Senha errada."); }
+        if (!r.ok) throw new Error(r.status);
+        dados = await r.json();
+        desenhar();
+      } catch {
+        if (!dados) entrar("Não deu para carregar agora. Tente de novo em instantes.");
+      }
+    }
+
+    function desenhar() {
+      const { creators, videos, daily, today, runs } = dados;
+      const cor = Object.fromEntries(creators.map((c, i) => [c.id, CORES[i % CORES.length]]));
+      // Hoje só ganha views com a coleta de amanhã: o período fecha ontem.
+      const fim = somaDias(today, -1);
+      const inicio = somaDias(fim, -(dias - 1));
+      const inicioAnterior = somaDias(inicio, -dias);
+
+      const naRede = (r) => filtroRede === "todas" || r.platform === filtroRede;
+      const daCreator = (r) => filtroCreator === "todas" || r.creator_id === filtroCreator;
+      const dailyF = daily.filter((d) => naRede(d) && daCreator(d));
+      const videosF = videos.filter((v) => naRede(v) && daCreator(v));
+
+      const viewsEntre = (a, b, lista = dailyF) => lista.filter((d) => d.date >= a && d.date <= b).reduce((s, d) => s + d.views, 0);
+      const postsEntre = (a, b, lista = videosF) => lista.filter((v) => { const d = diaSP(v.posted_at); return d && d >= a && d <= b; }).length;
+
+      const viewsPeriodo = viewsEntre(inicio, fim);
+      const viewsAntes = viewsEntre(inicioAnterior, somaDias(inicio, -1));
+      const postsPeriodo = postsEntre(inicio, today);
+      const totalViews = videosF.reduce((s, v) => s + Number(v.views), 0);
+      const primeiraMedida = daily.length ? daily.reduce((m, d) => d.date < m ? d.date : m, daily[0].date) : null;
+      const temHistorico = primeiraMedida && primeiraMedida <= inicioAnterior;
+      const variacao = temHistorico && viewsAntes > 0 ? Math.round((viewsPeriodo / viewsAntes - 1) * 100) : null;
+
+      // Última coleta de cada rede de cada creator
+      const ultima = {};
+      for (const run of runs) for (const r of run.results ?? []) {
+        const k = `${r.creator}|${r.platform}`;
+        if (r.creator && !ultima[k]) ultima[k] = { ...r, quando: run.started_at };
+      }
+      const falhas = Object.values(ultima).filter((r) => !r.ok);
+      const ultimaColeta = runs[0]?.started_at;
+
+      const opcoesCreator = creators.map((c) => `<option value="${c.id}" ${filtroCreator === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("");
+      const opcoesRede = Object.entries(REDES).map(([k, v]) => `<option value="${k}" ${filtroRede === k ? "selected" : ""}>${v}</option>`).join("");
+
+      app.innerHTML = `
+        <header class="topo">
+          <div class="topo-dentro">
+            <img src="/icone.png" alt="">
+            <div>
+              <h1>Creators</h1>
+              <div class="sub">${ultimaColeta ? "Última coleta: " + new Date(ultimaColeta).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "Ainda sem coleta"}</div>
+            </div>
+            <div class="direita periodo">
+              ${PERIODOS.map(([n, t]) => `<button data-dias="${n}" aria-pressed="${dias === n}">${t}</button>`).join("")}
+            </div>
+          </div>
+        </header>
+        <main class="conteudo">
+          ${falhas.length ? `<div class="aviso">A última coleta falhou em: ${falhas.map((f) => `${esc(f.creator)} (${REDES[f.platform]})`).join(", ")}. Os números dessas contas podem estar desatualizados.</div>` : ""}
+          <div class="filtros">
+            <select id="fCreator"><option value="todas">Todas as creators</option>${opcoesCreator}</select>
+            <select id="fRede"><option value="todas">Todas as redes</option>${opcoesRede}</select>
+          </div>
+          <section class="numeros">
+            <div class="cartao numero"><div class="rotulo">Views nos últimos ${dias} dias</div><div class="valor">${fmt(viewsPeriodo)}</div>
+              <div class="extra">${variacao === null ? "até ontem" : (variacao >= 0 ? "▲ " : "▼ ") + Math.abs(variacao) + "% sobre os " + dias + " dias anteriores"}</div></div>
+            <div class="cartao numero"><div class="rotulo">Posts nos últimos ${dias} dias</div><div class="valor">${fmt(postsPeriodo)}</div>
+              <div class="extra">${postsPeriodo ? curto(viewsPeriodo / Math.max(postsPeriodo, 1)) + " views por post" : "&nbsp;"}</div></div>
+            <div class="cartao numero"><div class="rotulo">Views de todos os posts</div><div class="valor">${curto(totalViews)}</div>
+              <div class="extra">somando cada post desde que saiu</div></div>
+            <div class="cartao numero"><div class="rotulo">Posts no total</div><div class="valor">${fmt(videosF.length)}</div>
+              <div class="extra">${videosF.length ? curto(totalViews / videosF.length) + " views por post" : "&nbsp;"}</div></div>
+          </section>
+
+          <section class="cartao bloco">
+            <h2>Views por dia</h2>
+            <div class="legenda">${creators.filter((c) => daCreator({ creator_id: c.id })).map((c) => `<span><i style="background:${cor[c.id]}"></i>${esc(c.name)}</span>`).join("")}</div>
+            <div id="grafico"></div>
+          </section>
+
+          <section class="cartao bloco">
+            <h2>Por creator</h2>
+            <div class="rolagem">${tabela(creators, cor, inicio, fim, inicioAnterior, naRede)}</div>
+          </section>
+
+          <section class="cartao bloco">
+            <h2>Melhores posts publicados nos últimos ${dias} dias</h2>
+            <div id="posts">${melhores(creators, cor, videosF, inicio, fim)}</div>
+          </section>
+
+          <div class="rodape-info">Views por dia: diferença entre uma coleta e a seguinte, todo dia às 5h. Post antigo que entrou na primeira coleta conta no total, não no gráfico. Instagram: só reels.</div>
+        </main>`;
+
+      document.querySelectorAll(".periodo button").forEach((b) => b.onclick = () => { dias = Number(b.dataset.dias); desenhar(); });
+      document.getElementById("fCreator").onchange = (e) => { filtroCreator = e.target.value; desenhar(); };
+      document.getElementById("fRede").onchange = (e) => { filtroRede = e.target.value; desenhar(); };
+      grafico(creators.filter((c) => daCreator({ creator_id: c.id })), cor, dailyF, inicio, fim);
+    }
+
+    function avatar(c, cor) {
+      const inicial = esc(c.name.slice(0, 1));
+      if (!c.avatar_url) return `<div class="avatar" style="background:${cor}">${inicial}</div>`;
+      return `<img class="avatar" src="${esc(c.avatar_url)}" alt="" referrerpolicy="no-referrer"
+        onerror="this.outerHTML='<div class=&quot;avatar&quot; style=&quot;background:${cor}&quot;>${inicial}</div>'">`;
+    }
+
+    function linkPerfil(rede, h) {
+      if (!h) return "";
+      const url = rede === "tiktok" ? `https://www.tiktok.com/@${h}` : rede === "instagram" ? `https://www.instagram.com/${h}` : `https://www.youtube.com/@${h}`;
+      return `<a href="${url}" target="_blank" rel="noopener">${REDES[rede]}</a>`;
+    }
+
+    function tabela(creators, cor, inicio, fim, inicioAnterior, naRede) {
+      const { daily, videos, today } = dados;
+      const linhas = creators.map((c) => {
+        const d = daily.filter((x) => x.creator_id === c.id && naRede(x));
+        const v = videos.filter((x) => x.creator_id === c.id && naRede(x));
+        const vp = d.filter((x) => x.date >= inicio && x.date <= fim).reduce((s, x) => s + x.views, 0);
+        const pp = v.filter((x) => { const k = diaSP(x.posted_at); return k && k >= inicio && k <= today; }).length;
+        const tv = v.reduce((s, x) => s + Number(x.views), 0);
+        const ultimo = v.map((x) => x.posted_at).filter(Boolean).sort().pop();
+        const diasSem = ultimo ? Math.round((Date.parse(today + "T12:00:00Z") - Date.parse(diaSP(ultimo) + "T12:00:00Z")) / 864e5) : null;
+        const porRede = Object.keys(REDES).filter((r) => c[`${r}_handle`] && naRede({ platform: r })).map((r) => {
+          const vr = v.filter((x) => x.platform === r);
+          const viewsR = d.filter((x) => x.platform === r && x.date >= inicio && x.date <= fim).reduce((s, x) => s + x.views, 0);
+          return `${REDES[r]}: ${curto(viewsR)} views · ${vr.length} posts`;
+        }).join(" &nbsp;|&nbsp; ");
+        return { c, vp, pp, tv, n: v.length, diasSem, porRede };
+      }).sort((a, b) => b.vp - a.vp || b.tv - a.tv);
+
+      return `<table>
+        <thead><tr><th>Creator</th><th>Views (${dias}d)</th><th>Posts (${dias}d)</th><th>Views por post (${dias}d)</th><th>Views totais</th><th>Posts totais</th><th>Último post</th></tr></thead>
+        <tbody>${linhas.map(({ c, vp, pp, tv, n, diasSem, porRede }) => `
+          <tr>
+            <td><div class="quem">${avatar(c, cor[c.id])}<div><div class="nome">${esc(c.name)}</div>
+              <div class="redes">${["tiktok", "instagram", "youtube"].map((r) => linkPerfil(r, c[`${r}_handle`])).join("")}</div></div></div></td>
+            <td class="forte">${fmt(vp)}</td>
+            <td>${pp}</td>
+            <td>${pp ? curto(vp / pp) : "–"}</td>
+            <td>${curto(tv)}</td>
+            <td>${n}</td>
+            <td>${diasSem === null ? "–" : diasSem === 0 ? "hoje" : diasSem === 1 ? "ontem" : `há ${diasSem} dias`}</td>
+          </tr>
+          <tr class="sub-linha"><td colspan="7">${porRede}</td></tr>`).join("")}
+        </tbody></table>`;
+    }
+
+    function melhores(creators, cor, videosF, inicio, fim) {
+      const nome = Object.fromEntries(creators.map((c) => [c.id, c.name]));
+      // Ranking pelo total de cada post, entre os que saíram no período.
+      const lista = videosF
+        .filter((v) => { const d = diaSP(v.posted_at); return d && d >= inicio; })
+        .sort((a, b) => b.views - a.views)
+        .slice(0, 12);
+      if (!lista.length) return `<div class="vazio">Nenhum post nesse período.</div>`;
+      return `<div class="posts">${lista.map((v) => `
+        <a class="post" href="${esc(v.video_url)}" target="_blank" rel="noopener">
+          <div class="capa" ${v.thumbnail_url ? `style="background-image:url('${esc(v.thumbnail_url)}')"` : ""}>
+            <em>${REDES[v.platform]}</em><span>${curto(v.views)} views</span>
+          </div>
+          <div class="info"><b>${esc(nome[v.creator_id])}</b> · ${diaBR(diaSP(v.posted_at))}<br>${curto(v.likes)} curtidas · ${curto(v.comments)} comentários</div>
+        </a>`).join("")}</div>`;
+    }
+
+    function grafico(creators, cor, daily, inicio, fim) {
+      const el = document.getElementById("grafico");
+      const datas = [];
+      for (let d = inicio; d <= fim; d = somaDias(d, 1)) datas.push(d);
+      const porDia = datas.map((d) => {
+        const linha = { date: d, total: 0, partes: [] };
+        for (const c of creators) {
+          const v = daily.filter((x) => x.date === d && x.creator_id === c.id).reduce((s, x) => s + x.views, 0);
+          linha.partes.push({ c, v });
+          linha.total += v;
+        }
+        return linha;
+      });
+      const max = Math.max(...porDia.map((d) => d.total));
+      if (!max) { el.innerHTML = `<div class="vazio">O gráfico começa a ter números a partir do segundo dia de coleta.</div>`; return; }
+
+      const W = el.clientWidth || 800, H = 260, esq = 46, base = H - 24, topo = 8;
+      const passo = niceStep(max / 4);
+      const teto = Math.ceil(max / passo) * passo;
+      const y = (v) => base - (v / teto) * (base - topo);
+      const largura = (W - esq) / datas.length;
+      const barra = Math.max(2, Math.min(28, largura - 2));
+      let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Views por dia, por creator">`;
+      for (let v = 0; v <= teto; v += passo) {
+        svg += `<line x1="${esq}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grade)" stroke-width="1"/>`;
+        svg += `<text class="eixo" x="${esq - 8}" y="${y(v) + 4}" text-anchor="end">${curto(v)}</text>`;
+      }
+      const cadaRotulo = Math.ceil(datas.length / 8);
+      porDia.forEach((d, i) => {
+        const x = esq + i * largura + (largura - barra) / 2;
+        let acum = 0;
+        const partes = d.partes.filter((p) => p.v > 0);
+        partes.forEach((p, j) => {
+          const y0 = y(acum), y1 = y(acum + p.v);
+          const h = Math.max(0, y0 - y1 - (j > 0 ? 2 : 0));
+          // A última parte de cima leva o canto arredondado.
+          const r = j === partes.length - 1 ? Math.min(4, h, barra / 2) : 0;
+          svg += caminho(x, y1, barra, h, r, p.c.id && cor[p.c.id]);
+          acum += p.v;
+        });
+        if (i % cadaRotulo === 0) svg += `<text class="eixo" x="${x + barra / 2}" y="${H - 6}" text-anchor="middle">${diaBR(d.date)}</text>`;
+        svg += `<rect data-i="${i}" x="${esq + i * largura}" y="0" width="${largura}" height="${base}" fill="transparent"/>`;
+      });
+      svg += `<line x1="${esq}" x2="${W}" y1="${base}" y2="${base}" stroke="var(--linha)"/></svg><div class="dica-grafico"></div>`;
+      el.innerHTML = svg;
+
+      const dica = el.querySelector(".dica-grafico");
+      el.querySelectorAll("rect[data-i]").forEach((r) => {
+        r.onmouseenter = r.onmousemove = (e) => {
+          const d = porDia[r.dataset.i];
+          dica.innerHTML = `<b>${new Date(d.date + "T12:00:00Z").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" })} · ${fmt(d.total)}</b>` +
+            d.partes.filter((p) => p.v > 0).sort((a, b) => b.v - a.v).map((p) => `<div class="l"><span><i style="background:${cor[p.c.id]}"></i>${esc(p.c.name)}</span><span>${fmt(p.v)}</span></div>`).join("");
+          dica.style.display = "block";
+          const caixa = el.getBoundingClientRect();
+          let left = e.clientX - caixa.left + 14;
+          if (left + dica.offsetWidth > caixa.width) left = e.clientX - caixa.left - dica.offsetWidth - 14;
+          dica.style.left = left + "px";
+          dica.style.top = Math.max(0, e.clientY - caixa.top - dica.offsetHeight / 2) + "px";
+        };
+        r.onmouseleave = () => { dica.style.display = "none"; };
+      });
+    }
+
+    function caminho(x, y, w, h, r, fill) {
+      if (h <= 0) return "";
+      if (!r) return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
+      return `<path d="M${x},${y + h} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h} Z" fill="${fill}"/>`;
+    }
+
+    function niceStep(v) {
+      const p = Math.pow(10, Math.floor(Math.log10(v || 1)));
+      const n = v / p;
+      return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
+    }
+
+    window.addEventListener("resize", () => { if (dados) desenhar(); });
+    carregar();
+  </script>
+</body>
+</html>
