@@ -40,24 +40,25 @@
     nova = localStorage.getItem("falativa.visitou") !== "1";
     localStorage.setItem("falativa.visitou", "1");
   } catch (_) {}
-  const rpc = (fn, body) => fetch(`${SERVER}/rest/v1/rpc/${fn}`, {
-    method: "POST",
-    keepalive: true,
-    headers: { apikey: PUBLIC_KEY, Authorization: `Bearer ${PUBLIC_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  }).catch(() => {});
+  // A contagem vai como "beacon": o navegador entrega o pedido mesmo depois de a página
+  // sair, então ninguém espera o servidor (que leva 0,5 s ou mais para responder). Para
+  // ser um pedido simples, sem a consulta prévia do CORS, a chave vai no endereço e os
+  // dados como formulário, que o Supabase aceita nas funções.
+  const rpc = (fn, body) => {
+    const url = `${SERVER}/rest/v1/rpc/${fn}?apikey=${PUBLIC_KEY}`;
+    const dados = new URLSearchParams(body);
+    try { if (navigator.sendBeacon && navigator.sendBeacon(url, dados)) return; } catch (_) {}
+    fetch(url, { method: "POST", mode: "no-cors", keepalive: true, body: dados }).catch(() => {});
+  };
 
   if (code) {
-    // Página de um link: conta (uma vez por visita) e segue.
+    // Página de um link: conta (uma vez por visita) e segue na hora.
     const destino = ios ? appStore(code) : android && PLAY ? play(code) : "/?c=" + code;
-    const seguir = () => location.replace(destino);
     const chave = "falativa.click." + code;
     let jaContou = false;
     try { jaContou = sessionStorage.getItem(chave) === "1"; sessionStorage.setItem(chave, "1"); } catch (_) {}
-    if (jaContou) return seguir();
-    const conta = rpc("team_link_click", { p_code: code, p_platform: platform, p_new: nova });
-    // Nunca segura a pessoa: no máximo 800 ms esperando o servidor.
-    Promise.race([conta, new Promise((r) => setTimeout(r, 800))]).then(seguir);
+    if (!jaContou) rpc("team_link_click", { p_code: code, p_platform: platform, p_new: nova });
+    location.replace(destino);
     return;
   }
 
