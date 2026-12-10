@@ -132,6 +132,10 @@
     details.numeros-dia { margin-top: 14px; }
     details.numeros-dia summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--suave); }
     details.numeros-dia table { margin-top: 8px; }
+    .periodo.agrupar { display: flex; gap: 4px; margin-top: 10px; }
+    .periodo.agrupar button { padding: 6px 12px; font-size: 13px; }
+    table.etapas td small.pct { display: block; font-size: 11px; color: var(--suave); font-weight: 700; }
+    table.etapas td.total { font-weight: 800; }
     /* Entrada */
     .entrada { max-width: 360px; margin: 12vh auto 0; text-align: center; padding: 0 20px; }
     .entrada img { width: 80px; height: 80px; border-radius: 20px; box-shadow: 0 8px 24px rgba(28,28,33,.16); }
@@ -173,6 +177,8 @@
     // Período só do funil, independente do de cima.
     const PERIODOS_FUNIL = [["hoje", "Hoje"], ["ontem", "Ontem"], ["7", "7 dias"], ["30", "30 dias"], ["tudo", "Tudo"]];
     let periodoFunil = "7";
+    let agruparTabela = "dia"; // "dia" ou "semana", na tabela de cada dia
+    let tabelaAberta = false;
 
     const fmt = (n) => Math.round(n).toLocaleString("pt-BR");
     const curto = (n) => n >= 1e6 ? (n / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mi"
@@ -315,6 +321,8 @@
         setTimeout(() => { aviso.textContent = "copiar"; }, 1500);
       });
       document.querySelectorAll("[data-funil]").forEach((b) => b.onclick = () => { periodoFunil = b.dataset.funil; desenhar(); });
+      document.querySelectorAll("[data-agrupar]").forEach((b) => b.onclick = () => { agruparTabela = b.dataset.agrupar; desenhar(); });
+      document.querySelectorAll("details.numeros-dia").forEach((el) => el.ontoggle = () => { tabelaAberta = el.open; });
       document.getElementById("fCreator").onchange = (e) => { filtroCreator = e.target.value; desenhar(); };
       const fim = somaDias(today, -1);
       const primeiro = daily.length ? daily.reduce((m, d) => d.date < m ? d.date : m, daily[0].date) : fim;
@@ -328,7 +336,7 @@
     function contas(d, ini, fim) {
       const f = d.funnel ?? {};
       const entre = (dia) => dia >= ini && dia <= fim;
-      const somaLinhas = (rows, campo, chave = "date") => (rows ?? []).filter((r) => entre(r[chave])).reduce((s, r) => s + Number(r[campo]), 0);
+      const somaLinhas = (rows, campo, chave = "date") => (rows ?? []).filter((r) => entre(r[chave])).reduce((s, r) => s + Number(r[campo] ?? 0), 0);
       const somaSerie = (serie) => Object.entries(serie ?? {}).filter(([dia]) => entre(dia)).reduce((s, [, v]) => s + v, 0);
       const app = f.app ?? null;
       const rc = f.purchases ?? null;
@@ -342,6 +350,8 @@
         p50: app ? somaLinhas(app, "p50", "day") : null,
         p75: app ? somaLinhas(app, "p75", "day") : null,
         paywall: app ? somaLinhas(app, "paywall", "day") : null,
+        conta: app ? somaLinhas(app, "account", "day") : null,
+        aula: app ? somaLinhas(app, "lesson", "day") : null,
         rcNovos: rc ? somaSerie(rc.customers) : null,
         pagaram: rc ? somaSerie(rc.paid) : app ? somaLinhas(app, "bought", "day") : null,
         receita: rc ? somaSerie(rc.revenue) : null,
@@ -394,6 +404,14 @@
       return antes + `
         <div class="grupo-titulo">Dentro do app · ${c.abriram ? `${pctTxt(c.pagaram, c.abriram)} de quem abriu pagou` : "ninguém abriu no período"}</div>
         <div class="cadeia">${cadeia}</div>
+        <div class="grupo-titulo">Depois do paywall · pagando ou não</div>
+        <div class="cadeia">
+          ${etapa("Viram o paywall", fmt(c.paywall), "fim do quiz")}
+          <div class="seta"><span>${pctTxt(c.conta, c.paywall)}</span></div>
+          ${etapa("Entraram na conta", fmt(c.conta), "Apple, Google ou e-mail")}
+          <div class="seta"><span>${pctTxt(c.aula, c.conta)}</span></div>
+          ${etapa("Começaram uma aula", fmt(c.aula), "qualquer aula, fora a do quiz", "fim")}
+        </div>
         <div class="explica">O % entre as etapas é quantos passaram para a seguinte. Site, PostHog e RevenueCat são fontes diferentes, então são quantidades do período, não as mesmas pessoas seguidas de ponta a ponta. Versões de teste e compras da sandbox ficam de fora.</div>`;
     }
 
@@ -415,6 +433,8 @@
         { rot: "Abriram o app", v: (x) => x.abriram, so: temApp },
         { rot: "Chegaram ao paywall", v: (x) => x.paywall, so: temApp, sub: (x) => x.abriram ? `${pctTxt(x.paywall, x.abriram)} de quem abriu` : "" },
         { rot: "Pagaram", v: (x) => x.pagaram, so: temApp, sub: (x) => x.receita ? brl(x.receita) : "" },
+        { rot: "Entraram na conta", v: (x) => x.conta, so: temApp, sub: (x) => x.paywall ? `${pctTxt(x.conta, x.paywall)} de quem viu o paywall` : "" },
+        { rot: "Começaram uma aula", v: (x) => x.aula, so: temApp, sub: (x) => x.conta ? `${pctTxt(x.aula, x.conta)} de quem entrou` : "" },
         { rot: "Views nos vídeos", v: (x) => x.views, semHoje: true },
         { rot: "Cliques nos links da bio", v: (x) => x.cliques },
       ].filter((m) => m.so !== false);
@@ -448,18 +468,51 @@
         ? `<div class="saude mal"><span>⚠︎</span><div><b>Vale olhar</b><ul>${alertas.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></div></div>`
         : `<div class="saude ok"><span>✓</span><div><b>Ontem foi um dia normal</b>Nenhum número caiu para menos da metade da média, e as contagens batem.</div></div>`;
 
-      const tabela = `
-        <details class="numeros-dia"><summary>Ver os números de cada dia</summary>
-          <div class="rolagem"><table>
-            <thead><tr><th>Dia</th><th>Views</th><th>Novas no site</th><th>Cliques</th>${temApp ? "<th>Abriram</th><th>25%</th><th>50%</th><th>75%</th><th>Paywall</th><th>Pagaram</th><th>Receita</th>" : ""}</tr></thead>
-            <tbody>${[...porDia].reverse().map((x) => `<tr><td>${x.dia === hoje ? "Hoje" : new Date(x.dia + "T12:00:00Z").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" })}</td>
-              <td>${x.dia >= hoje ? "–" : fmt(x.views)}</td><td>${fmt(x.novas)}</td><td>${fmt(x.cliques)}</td>
-              ${temApp ? `<td>${fmt(x.abriram)}</td><td>${fmt(x.p25)}</td><td>${fmt(x.p50)}</td><td>${fmt(x.p75)}</td><td>${fmt(x.paywall)}</td><td>${fmt(x.pagaram)}</td><td>${x.receita ? brl(x.receita) : "–"}</td>` : ""}</tr>`).join("")}</tbody>
-          </table></div>
-        </details>`;
+      const tabela = tabelaEtapas(d, hoje, temApp);
 
       return saude + `<div class="mini-grade">${cartoes}</div>` + tabela +
         `<div class="explica" style="margin-top:10px">O número grande é sempre o de ontem, porque hoje ainda não acabou (a barra de hoje fica mais clara). Views só fecham na coleta das 5h do dia seguinte. Passe o mouse nas barras para ver cada dia.</div>`;
+    }
+
+    // Números de cada dia (ou semana) dos últimos 120 dias, com o % de passagem embaixo de
+    // cada etapa do app. Com poucas pessoas por dia o % de um dia só oscila muito; a semana
+    // mostra melhor se o app está melhorando ou piorando.
+    function tabelaEtapas(d, hoje, temApp) {
+      const DIAS = 120;
+      let linhas;
+      if (agruparTabela === "semana") {
+        // Semanas de segunda a domingo, a mais recente pela metade.
+        const dow = (new Date(hoje + "T12:00:00Z").getUTCDay() + 6) % 7;
+        const seg = somaDias(hoje, -dow);
+        linhas = Array.from({ length: Math.ceil(DIAS / 7) }, (_, i) => {
+          const ini = somaDias(seg, -7 * i), fim = i ? somaDias(ini, 6) : hoje;
+          return { rot: i ? `${diaBR(ini)} a ${diaBR(fim)}` : `Esta semana (desde ${diaBR(ini)})`, fim, ...contas(d, ini, fim) };
+        });
+      } else {
+        linhas = Array.from({ length: DIAS }, (_, i) => {
+          const dia = somaDias(hoje, -i);
+          return { rot: i ? new Date(dia + "T12:00:00Z").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }) : "Hoje", fim: dia, ...contas(d, dia, dia) };
+        });
+      }
+      // Corta o começo vazio (antes de o app ou as coletas existirem).
+      const vazia = (x) => !x.views && !x.novas && !x.cliques && !x.abriram && !x.pagaram;
+      while (linhas.length > 1 && vazia(linhas[linhas.length - 1])) linhas.pop();
+
+      const cel = (n, base) => `<td>${fmt(n)}${base === undefined ? "" : `<small class="pct">${base ? pctTxt(n, base) : "–"}</small>`}</td>`;
+      const app = (x) => !temApp ? "" :
+        cel(x.abriram) + cel(x.p25, x.abriram) + cel(x.p50, x.p25) + cel(x.p75, x.p50) + cel(x.paywall, x.p75) +
+        cel(x.pagaram, x.paywall) + cel(x.conta, x.paywall) + cel(x.aula, x.conta) +
+        `<td>${x.receita ? brl(x.receita) : "–"}</td><td class="total">${x.abriram ? pctTxt(x.pagaram, x.abriram) : "–"}</td>`;
+      return `
+        <details class="numeros-dia" ${tabelaAberta ? "open" : ""}><summary>Ver os números de cada ${agruparTabela === "semana" ? "semana" : "dia"}</summary>
+          <div class="periodo agrupar">${[["dia", "Por dia"], ["semana", "Por semana"]].map(([k, t]) => `<button data-agrupar="${k}" aria-pressed="${agruparTabela === k}">${t}</button>`).join("")}</div>
+          <div class="rolagem"><table class="etapas">
+            <thead><tr><th>${agruparTabela === "semana" ? "Semana" : "Dia"}</th><th>Views</th><th>Novas no site</th><th>Cliques</th>${temApp ? "<th>Abriram</th><th>25%</th><th>50%</th><th>75%</th><th>Paywall</th><th>Pagaram</th><th>Entraram na conta</th><th>Começaram aula</th><th>Receita</th><th>Abriram → pagaram</th>" : ""}</tr></thead>
+            <tbody>${linhas.map((x) => `<tr><td>${x.rot}</td>
+              <td>${x.fim >= hoje && agruparTabela === "dia" ? "–" : fmt(x.views)}</td><td>${fmt(x.novas)}</td><td>${fmt(x.cliques)}</td>${app(x)}</tr>`).join("")}</tbody>
+          </table></div>
+          <div class="explica" style="margin-top:8px">O % embaixo de cada número é quantos passaram da etapa anterior: 25% sobre quem abriu, 50% sobre quem chegou a 25%, e assim por diante. Pagaram e Entraram na conta são sobre quem viu o paywall; Começaram aula, sobre quem entrou na conta. Cada pessoa conta no dia em que abriu o quiz, então dias recentes ainda podem subir. Últimos 120 dias.</div>
+        </details>`;
     }
 
     // Barrinhas dos 30 dias, com a de ontem destacada e a de hoje mais clara.
