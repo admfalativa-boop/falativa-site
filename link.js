@@ -2,20 +2,20 @@
 //
 // Na página de um link (o <script> tem data-code): conta o clique no servidor e leva a
 // pessoa adiante. iPhone vai direto para a App Store com a etiqueta da creator (`ct`), que
-// a Apple mostra em App Store Connect > Analytics > Acquisition > Campaigns. Android e
-// computador vão para a página inicial, que guarda o código e põe a etiqueta no botão.
-// Quando o app sair na Google Play, ligar PLAY: o Android passa a ir direto para lá, com
-// o código no UTM do `referrer` (a Play Console mostra em Aquisição de usuários).
+// a Apple mostra em App Store Connect > Analytics > Acquisition > Campaigns. Android vai
+// direto para a Google Play (PLAY, ligado em 22/12/2026), com o código no UTM do `referrer`
+// (a Play Console mostra em Aquisição de usuários). Computador vai para a página inicial,
+// que guarda o código e põe a etiqueta nos botões.
 //
-// Na página inicial (sem data-code): se a pessoa veio de um link (?c=est), o botão da App
-// Store leva a etiqueta dela.
+// Na página inicial (sem data-code): se a pessoa veio de um link (?c=est), os botões
+// das lojas levam a etiqueta dela.
 (function () {
   const SERVER = "https://zyohgepyisasziwzbtqp.supabase.co";
   // A chave pública (anon) do projeto, a mesma que vai dentro do app.
   const PUBLIC_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp5b2hnZXB5aXNhc3ppd3pidHFwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxMDkwNzgsImV4cCI6MjExMDY4NTA3OH0.Qpl4Di90amawlexJFLsLNHGCcw2PqKAXCKuW0LLxbGU";
   const APP_ID = "6836835028";
   const PROVIDER = "128155794"; // `pt` da conta de desenvolvedor, do gerador de link da Apple
-  const PLAY = false;
+  const PLAY = true;
 
   const appStore = (code) => code
     ? `https://apps.apple.com/app/apple-store/id${APP_ID}?pt=${PROVIDER}&ct=${encodeURIComponent(code)}&mt=8`

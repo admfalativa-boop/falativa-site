@@ -55,7 +55,11 @@ a { color: var(--rosa); }
   max-width: 340px;
 }
 
+.lojas { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; }
 .loja img { width: 180px; height: 60px; display: block; }
+/* O selo oficial do Google vem com uma margem transparente em cima e embaixo: a margem negativa a
+   desconta, para o selo ficar da altura do da App Store. */
+.loja.google img { width: 204px; height: 79px; margin: -9.5px 0; }
 
 .dica {
   margin: 26px 0 0;
