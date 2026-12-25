@@ -2,40 +2,53 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Falativa — Aprenda idiomas conversando</title>
-  <meta name="description" content="Aprenda inglês, espanhol, francês, italiano e alemão conversando em voz alta com um tutor de IA.">
-  <meta property="og:title" content="Falativa">
-  <meta property="og:description" content="Aprenda idiomas conversando em voz alta com um tutor de IA.">
-  <meta property="og:image" content="https://falativa.com/icone.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Falativa — Aprenda idiomas com a Bia</title>
+  <meta name="description" content="Pratique inglês, espanhol, francês, italiano ou alemão em voz alta com a Bia, a tutora de IA do Falativa.">
+  <meta property="og:title" content="Falativa — Aprenda um novo idioma falando na prática">
+  <meta property="og:description" content="Converse com a Bia em inglês, espanhol, francês, italiano ou alemão.">
+  <meta property="og:image" content="https://falativa.com/compartilhar.png">
+  <meta property="og:image:alt" content="A Bia, capivara de lenço azul, convida você a praticar um novo idioma.">
   <meta name="theme-color" content="#FFE04D">
-  <link rel="icon" href="/icone.png">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/estilo.css?v=2">
+  <link rel="icon" href="/icone.png?v=bia">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=bia">
+  <link rel="stylesheet" href="/estilo.css?v=bia2">
   <script src="/link.js?v=4"></script>
 </head>
-<body class="inicio">
+<body class="bia">
+  <header><img src="/falativa-bia.png" width="195" height="52" alt="Falativa"></header>
   <main>
-    <img src="/icone.png" alt="Ícone do Falativa" class="icone">
-    <h1>Falativa</h1>
-    <p class="frase">Aprenda idiomas conversando em voz alta com um tutor de IA</p>
-
-    <div class="lojas">
-    <a class="loja" data-loja="apple" href="https://apps.apple.com/br/app/falativa/id6836835028" target="_blank" rel="noopener">
-      <img src="/app-store.svg" alt="Baixar na App Store">
-    </a>
-    <a class="loja google" data-loja="google" href="https://play.google.com/store/apps/details?id=com.falativa.app" target="_blank" rel="noopener">
-      <img src="https://play.google.com/intl/en_us/badges/static/images/badges/pt-br_badge_web_generic.png" alt="Disponível no Google Play">
-    </a>
-    </div>
-
-    <p class="dica">Se o link não abrir dentro do TikTok ou do Instagram, toque nos três pontos e escolha <em>Abrir no navegador</em>.</p>
+    <section>
+      <h1>Aprenda um<br>novo idioma<br><span>falando na prática</span></h1>
+      <p>Escolha entre inglês, espanhol, francês, italiano e alemão. Converse em voz alta com a Bia, sua tutora de IA, e receba correções no seu ritmo.</p>
+      <div class="lojas">
+        <a class="loja" data-loja="apple" href="https://apps.apple.com/br/app/falativa/id6836835028" target="_blank" rel="noopener">
+          <img src="/app-store.svg" alt="Baixar na App Store" width="180" height="60">
+        </a>
+        <a class="loja google" data-loja="google" href="https://play.google.com/store/apps/details?id=com.falativa.app" target="_blank" rel="noopener">
+          <img src="https://play.google.com/intl/en_us/badges/static/images/badges/pt-br_badge_web_generic.png" alt="Disponível no Google Play" width="204" height="79">
+        </a>
+      </div>
+      <p class="dica" hidden>Se o link não abrir, toque nos três pontos e escolha <em>Abrir no navegador</em>.</p>
+    </section>
+    <figure aria-label="Exemplo de conversa">
+      <div class="aluno" lang="en">Yesterday I go to work.</div>
+      <div class="tutora">Quase! Tente assim.<br><span lang="en">Yesterday I <strong>went</strong> to work.</span></div>
+      <img src="/bia.png" width="1152" height="1024" alt="Bia de lenço azul, com sua caneca de café">
+    </figure>
   </main>
-
-  <nav class="rodape">
-    <a href="/privacidade">Privacidade</a>
-    <a href="/termos">Termos de Uso</a>
-    <a href="/contato">Contato</a>
-  </nav>
+  <footer>
+    <p>Falativa · Aprenda idiomas conversando</p>
+    <nav class="rodape">
+      <a href="/privacidade">Privacidade</a>
+      <a href="/termos">Termos de Uso</a>
+      <a href="/contato">Contato</a>
+    </nav>
+  </footer>
+  <script>
+    if (/Instagram|TikTok|Bytedance|musical_ly/i.test(navigator.userAgent)) {
+      document.querySelector('.dica').hidden = false
+    }
+  </script>
 </body>
 </html>

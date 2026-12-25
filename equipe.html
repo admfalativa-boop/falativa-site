@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Equipe · Falativa</title>
   <meta name="theme-color" content="#FFE04D">
-  <link rel="icon" href="/icone.png">
+  <link rel="icon" href="/icone.png?v=bia">
   <link rel="stylesheet" href="/estilo.css">
   <style>
     /* Painel das creators. Dados da função `team` do Supabase (ver supabase/functions/team). */
@@ -191,7 +191,7 @@
     function entrar(erro = "") {
       app.innerHTML = `
         <form class="entrada" id="form">
-          <img src="/icone.png" alt="">
+          <img src="/icone.png?v=bia" alt="">
           <h1>Equipe Falativa</h1>
           <p>Área restrita. Digite a senha para ver o painel das creators.</p>
           <input id="codigo" type="password" autocomplete="current-password" placeholder="Senha" required>
@@ -252,7 +252,7 @@
       app.innerHTML = `
         <header class="topo">
           <div class="topo-dentro">
-            <img src="/icone.png" alt="">
+            <img src="/icone.png?v=bia" alt="">
             <div>
               <h1>Creators</h1>
               <div class="sub">${ultimaColeta ? "Números de " + new Date(ultimaColeta).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + " · atualiza todo dia às 5h" : "Ainda sem coleta"}</div>

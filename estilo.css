@@ -1,4 +1,4 @@
-/* Falativa: as cores saem do ícone do app (amarelo, rosa da língua, preto). */
+/* Falativa — amarelo, azul do lenço da Bia e coral para destaques. */
 :root {
   --sol: #FFE04D;
   --pagina: #FFFAEB;
@@ -101,3 +101,112 @@ a { color: var(--rosa); }
 .texto .data { color: var(--suave); margin: 0 0 24px; }
 .texto li { margin-bottom: 6px; }
 .texto .rodape { border-top: 1px solid rgba(28, 28, 33, 0.12); padding-top: 20px; }
+
+.bia {
+  --azul: #1b4edc;
+  background: var(--sol);
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 6vw 20px;
+}
+.bia > * { width: min(100%, 1160px); margin-inline: auto; }
+.bia main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 3vw;
+  padding-block: 22px;
+}
+.bia h1 {
+  margin: 0;
+  font-size: clamp(42px, min(6.5vw, 11vh), 86px);
+  line-height: 1.02;
+  font-weight: 950;
+  letter-spacing: -.022em;
+  word-spacing: .04em;
+}
+.bia h1 span {
+  font-size: .68em;
+  white-space: nowrap;
+  display: inline-block;
+  border-radius: .25em;
+  padding: 0 .25em .09em;
+  transform: rotate(-3deg);
+  margin: .08em 0 .06em -.05em;
+  color: white;
+  background: var(--azul);
+}
+.bia section p:not(.dica) {
+  max-width: 445px;
+  font-size: clamp(18px, 1.55vw, 22px);
+  line-height: 1.4;
+  font-weight: 550;
+  margin: 28px 0;
+}
+.bia .lojas { justify-content: flex-start; }
+.bia .loja { display: inline-block; border-radius: 12px; }
+.bia .loja:focus-visible { outline: 4px solid var(--azul); outline-offset: 5px; }
+.bia .dica { margin-top: 8px; }
+.bia figure {
+  position: relative;
+  margin: 0;
+  padding-top: 7.5em;
+  width: min(100%, max(326px, 62vh));
+  justify-self: center;
+  font-size: clamp(16px, min(1.8vw, 2.9vh), 24px);
+  font-weight: 750;
+  line-height: 1.28;
+}
+.bia figure img { display: block; width: 100%; height: auto; }
+.bia figure div {
+  position: absolute;
+  padding: .66em 1em;
+  border-radius: 1em;
+  box-shadow: 0 .25em .4em #54390021;
+}
+.bia .aluno { top: 0; right: 0; background: var(--azul); color: white; transform: rotate(3deg); }
+.bia .tutora { top: 3.25em; left: 0; transform: rotate(-3deg); background: white; }
+.bia strong { color: var(--azul); font-weight: 900; }
+.bia footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 0 0;
+  border-top: 1px solid #1c1c2130;
+  font-size: 14px;
+  font-weight: 600;
+}
+.bia footer p, .bia .rodape { margin: 0; }
+@media (max-width: 780px) {
+  .bia { text-align: center; padding: 22px 5vw; }
+  .bia header img { width: 146px; height: auto; }
+  .bia main { display: flex; flex-direction: column; gap: 22px; padding-block: 24px; }
+  .bia section { display: contents; }
+  .bia h1 { order: 1; }
+  .bia figure { order: 2; }
+  .bia section p { order: 4; }
+  .bia .lojas { order: 3; justify-content: center; flex-wrap: nowrap; gap: 8px; }
+  /* Os dois selos lado a lado, também em tela estreita. */
+  .bia .loja img { width: min(40vw, 165px); height: auto; aspect-ratio: 3; }
+  .bia .loja.google img { width: min(45.3vw, 187px); aspect-ratio: 204 / 79; margin: max(-2.1vw, -8.7px) 0; }
+  .bia section .dica { order: 5; }
+  .bia h1 { font-size: clamp(36px, 12vw, 66px); }
+  .bia h1 br { display: block; }
+  .bia h1 span { margin-left: .18em; }
+  .bia section p:not(.dica) { font-size: 17px; margin: 0 auto; max-width: 370px; }
+  .bia .dica { margin-inline: auto; }
+  .bia figure { width: min(100%, 330px); text-align: left; font-size: 16px; }
+  .bia figure img { width: min(100%, 29svh); margin: 0 auto; }
+  .bia footer { flex-direction: column; }
+  .bia .rodape a { margin: 0 5px; }
+}
+@media (min-width: 781px) and (max-height: 820px) {
+  .bia { padding-block: 18px; }
+  .bia main { padding-block: 10px; }
+  .bia section p:not(.dica) { font-size: 19px; margin: 20px 0; }
+  .bia footer { padding-top: 12px; }
+}
